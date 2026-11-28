@@ -26,12 +26,16 @@ const server = { name: 'crescreendo', enabled: true, transport: { type: 'streama
 
 test('both plugins, marketplaces and standalone metadata use the same endpoint and identity', () => {
   const pluginPath = 'plugins/appstore-screenshot-template/'
+  const versions = new Set()
   for (const host of ['codex', 'claude']) {
     const p = json(`${pluginPath}.${host}-plugin/plugin.json`)
     assert.equal(p.name, 'appstore-screenshot-template')
-    assert.equal(p.version, '0.1.3')
+    assert.match(p.version, /^\d+\.\d+\.\d+$/)
+    versions.add(p.version)
     assert.equal(p.license, 'MIT')
   }
+  // One release: both hosts install the same version.
+  assert.equal(versions.size, 1)
   assert.deepEqual(json(`${pluginPath}.mcp.json`), { mcpServers: { crescreendo: { type: 'http', url: MCP_URL } } })
   const codex = json('.agents/plugins/marketplace.json')
   const claude = json('.claude-plugin/marketplace.json')

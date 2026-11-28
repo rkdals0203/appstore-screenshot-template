@@ -1,6 +1,6 @@
 {
   "name": "@crescreendo/design-core",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": false,
   "type": "module",
   "sideEffects": false,
@@ -114,10 +114,15 @@
       "types": "./dist/image-plane.d.ts",
       "import": "./dist/image-plane.js",
       "require": "./dist/image-plane.js"
+    },
+    "./device-scene": {
+      "types": "./dist/device-scene.d.ts",
+      "import": "./dist/device-scene.js",
+      "require": "./dist/device-scene.js"
     }
   },
   "dependencies": {
-    "zod": "4.3.6"
+    "zod": "4.6.6"
   },
   "files": [
     "dist",

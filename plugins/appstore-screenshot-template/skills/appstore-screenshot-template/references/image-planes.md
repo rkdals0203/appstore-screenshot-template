@@ -6,10 +6,9 @@ belong to the document. Changing the asset must preserve the latter.
 - For physical devices, use a native `MOCKUP` and a real declared GLB. For a flat frame,
   use the native flat mockup. A device photograph with a hole is not a rotatable mockup.
 - For an independent card, obtain a front-facing asset and author an `IMAGE`. Its
-  `rotation` is an ordinary 2D rotation. Runtime 0.2.0 adds optional
-  `tilt: { rotationX, rotationY }`, each in degrees from -60 to 60. Omission means zero.
-  Inspect the connected service's actual schema and capabilities before authoring tilt; reject an unsupported field instead of flattening it.
-  Do not invent an unpublished download URL or remove tilt to make an old runtime accept it.
+  `rotation` is an ordinary 2D rotation; the optional `tilt` adds X/Y tilt. Read its fields
+  and range from the connected schema. Report a pose the schema cannot express instead of
+  flattening it into the image.
 - The image plane uses orthographic X/Y tilt followed by the ordinary Z rotation.
   It needs no GLB or WebGL. Strong perspective with converging edges is not supported
   by this tilt; compare and report that difference instead of baking it into a replaceable asset.
@@ -20,7 +19,7 @@ belong to the document. Changing the asset must preserve the latter.
   is not restored merely because it was separated. Image restoration is an independent
   content task, governed by the image tool's actual capabilities.
 
-In runtime 0.2.0, Replace changes only content: it preserves the frame, `scaleMode`,
+Replace changes only content: it preserves the frame, `scaleMode`,
 normalized crop, rotation, tilt, corners and effects. Different aspect ratios use the
 existing FILL/FIT/STRETCH policy. Inserting a new image still uses its intrinsic aspect.
 An explicit request to change the layout can separately change those design properties.

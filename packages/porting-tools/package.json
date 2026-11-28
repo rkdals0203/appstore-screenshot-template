@@ -1,6 +1,6 @@
 {
   "name": "@crescreendo/porting-tools",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": false,
   "description": "Source collection, document checks and scoped cloud transfers for App Store screenshot reconstruction",
   "type": "module",
@@ -37,6 +37,11 @@
       "types": "./dist/files.d.ts",
       "import": "./dist/files.js",
       "require": "./dist/files.js"
+    },
+    "./mockup-model": {
+      "types": "./dist/mockup-model.d.ts",
+      "import": "./dist/mockup-model.js",
+      "require": "./dist/mockup-model.js"
     }
   },
   "scripts": {
@@ -45,10 +50,10 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@crescreendo/design-core": "0.1.3",
-    "fflate": "0.8.2",
-    "sharp": "0.35.4",
-    "zod": "4.3.6"
+    "@crescreendo/design-core": "0.1.4",
+    "fflate": "0.8.3",
+    "sharp": "0.35.5",
+    "zod": "4.6.6"
   },
   "devDependencies": {
     "@types/node": "^20",

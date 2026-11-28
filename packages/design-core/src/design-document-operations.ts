@@ -1,6 +1,6 @@
 import type { DesignDocument, DesignLayer } from './design-document'
 import { filterDesignLayerPatchByPolicy } from './design-layer-patch-policy'
-import { imageLayerSchema, isShapeLayer, isShapeLayerType } from './design-document'
+import { mockupLayerSchema, imageLayerSchema, isShapeLayer, isShapeLayerType } from './design-document'
 
 export type DesignLayerReorderDirection = 'forward' | 'backward' | 'toFront' | 'toBack'
 
@@ -226,8 +226,14 @@ function sanitizeDesignLayerFramePatch(
 ): Partial<DesignLayer> {
   const framePatch = patch.frame
   if (!framePatch || typeof framePatch !== 'object') return patch
-  const min = minDesignLayerFrameSize(layer)
   const current = layer.frame
+  // The floor keeps a box from being collapsed; it does not raise one that already stands below it. A headline
+  // trimmed to its cap height is lower than 0.75 of its font size, and a hairline shape is under 24px: moved, or
+  // made a little larger, such a layer came back at the floor instead of where the patch put it (a headline 100.63
+  // high asked to be 101.84 became 112.65 — 532 of the 2,554 copy boxes of the public references stand below the
+  // floor). For such a layer the size it has is the floor.
+  const floor = minDesignLayerFrameSize(layer)
+  const min = { width: Math.min(floor.width, current.width), height: Math.min(floor.height, current.height) }
   const finiteOrCurrent = (value: unknown, fallback: number) =>
     typeof value === 'number' && Number.isFinite(value) ? value : fallback
   const nextFrame = {
@@ -260,6 +266,11 @@ function updateDesignLayerInList(
       if (!patchChangesLayer(layer, safePatch)) return layer
       const next = { ...layer, ...safePatch, id: layer.id, type: patchedLayerType(layer, safePatch) } as DesignLayer
       if (next.type === 'IMAGE' && ('tilt' in safePatch || 'presentation' in safePatch)) imageLayerSchema.parse(next)
+      if (next.type === 'MOCKUP' && ('camera' in safePatch || 'device' in safePatch || 'groundShadow' in safePatch)) {
+        if ('camera' in safePatch && next.camera === undefined) delete next.camera
+        if ('groundShadow' in safePatch && next.groundShadow === undefined) delete next.groundShadow
+        mockupLayerSchema.parse(next)
+      }
       changed = true
       return next
     }
@@ -353,6 +364,11 @@ export function updateDesignLayers(
       type: patchedLayerType(layer, safePatch),
     } as DesignLayer
     if (next.type === 'IMAGE' && ('tilt' in safePatch || 'presentation' in safePatch)) imageLayerSchema.parse(next)
+    if (next.type === 'MOCKUP' && ('camera' in safePatch || 'device' in safePatch || 'groundShadow' in safePatch)) {
+      if ('camera' in safePatch && next.camera === undefined) delete next.camera
+      if ('groundShadow' in safePatch && next.groundShadow === undefined) delete next.groundShadow
+      mockupLayerSchema.parse(next)
+    }
     replacements.set(layerId, next)
   }
   if (replacements.size === 0) return document

@@ -16,12 +16,9 @@ comparison records in the working directory; a schema check is not visual approv
 
 Call `complete_reconstruction` once when the reconstruction phase ends, before opening
 the result for adaptation. It records the complete design and referenced file contents,
-including language documents, and original captures. It does not confirm the result for the user, change AI editing access, grant quality approval or
-publish anything. Owner confirmation is separate server metadata, outside document JSON and Undo. Later edits may make the result ineligible for contribution; do not
-reset the baseline to disguise those edits.
+including language documents, and original captures. It does not confirm the result for
+the user, change AI editing access, grant quality approval or publish anything, and it
+cannot be reset after later edits.
 
-Only the user chooses **Save to project** in the editor. A draft does not consume the
-one-app Free allowance. Multiple documents can be saved under one existing app. Saving
-promotes the same document rather than copying it or replacing another project.
-Contribution is a separate, unchecked browser choice available only when the original
-baseline and evidence still match and no official template exists. MCP cannot consent.
+Only the user chooses **Save to project** in the editor. Saving promotes the same document
+rather than copying it or replacing another project.

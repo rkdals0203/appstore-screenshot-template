@@ -13,6 +13,7 @@ const STYLE_KEYS = [
   'fontFamily',
   'fontWeight',
   'fontStyle',
+  'fontFeatures',
   'fontSize',
   'lineHeight',
   'letterSpacing',
@@ -20,6 +21,52 @@ const STYLE_KEYS = [
 
 type StyleTypography = DesignTextStyle['typography']
 type StyleTypographyPatch = Partial<StyleTypography>
+
+export function fontFeatureSettings(features: StyleTypography['fontFeatures']): string {
+  const entries = Object.entries(features ?? {}).sort(([left], [right]) => left.localeCompare(right))
+  return entries.length ? entries.map(([tag, value]) => `"${tag}" ${value}`).join(', ') : 'normal'
+}
+
+/** Same run clipping/ordering for HTML editing, SVG path text and exported text. */
+export function textRunSegments(layer: Pick<TextLayer, 'characters' | 'styleRuns'>) {
+  const segments: Array<{ text: string; run?: NonNullable<TextLayer['styleRuns']>[number] }> = []
+  const runs = (layer.styleRuns ?? []).map(run => ({ ...run,
+    start: Math.max(0, Math.min(run.start, layer.characters.length)),
+    end: Math.max(0, Math.min(run.end, layer.characters.length)),
+  })).filter(run => run.end > run.start).sort((a, b) => a.start - b.start || a.end - b.end)
+  let cursor = 0
+  for (const run of runs) {
+    if (run.end <= cursor) continue
+    if (run.start > cursor) segments.push({ text: layer.characters.slice(cursor, run.start) })
+    segments.push({ text: layer.characters.slice(Math.max(run.start, cursor), run.end), run })
+    cursor = run.end
+  }
+  if (cursor < layer.characters.length) segments.push({ text: layer.characters.slice(cursor) })
+  return segments
+}
+
+/** Split intersecting runs so formatting a selection cannot erase neighbouring emphasis. */
+export function patchTextRunRange(layer: Pick<TextLayer, 'characters' | 'styleRuns'>, start: number, end: number,
+  patch: Pick<NonNullable<TextLayer['styleRuns']>[number], 'style' | 'baselineShift' | 'fills'>): TextLayer['styleRuns'] {
+  start = Math.max(0, Math.min(layer.characters.length, start))
+  end = Math.max(start, Math.min(layer.characters.length, end))
+  if (start === end) return layer.styleRuns
+  const result: NonNullable<TextLayer['styleRuns']> = []
+  let offset = 0
+  for (const { text, run } of textRunSegments(layer)) {
+    const segmentEnd = offset + text.length
+    const boundaries = Array.from(new Set([offset, segmentEnd, Math.max(offset, Math.min(segmentEnd, start)),
+      Math.max(offset, Math.min(segmentEnd, end))])).sort((a, b) => a - b)
+    for (let i = 0; i < boundaries.length - 1; i++) {
+      const a = boundaries[i], b = boundaries[i + 1], selected = a >= start && b <= end
+      if (!run && !selected) continue
+      result.push({ ...run, start: a, end: b, ...(selected ? patch : {}),
+        ...(selected && patch.style ? { style: { ...run?.style, ...patch.style } } : {}) })
+    }
+    offset = segmentEnd
+  }
+  return result
+}
 
 export function textStyleRoleForLayer(layer: TextLayer): DesignTextStyleRole | null {
   switch (layer.extensions?.crescreendo?.role) {
@@ -46,7 +93,7 @@ export function resolveTextStyleTypography(
   // An omitted style fontStyle means the normal face. Text layers parsed from
   // DesignDocument commonly materialize that same value as `normal`, so the
   // shared style must resolve it explicitly before comparison or attachment.
-  return { fontStyle: 'normal', ...style.typography, ...overrides }
+  return { fontStyle: 'normal', fontFeatures: undefined, ...style.typography, ...overrides }
 }
 
 export function typographyMatchesStyle(
@@ -55,6 +102,7 @@ export function typographyMatchesStyle(
 ): boolean {
   const resolved = resolveTextStyleTypography(style, layer.styleOverrides)
   return STYLE_KEYS.every((key) => {
+    if (key === 'fontFeatures') return fontFeatureSettings(layer.style.fontFeatures) === fontFeatureSettings(resolved.fontFeatures)
     const layerValue = key === 'fontStyle'
       ? layer.style.fontStyle ?? 'normal'
       : layer.style[key]

@@ -6,6 +6,7 @@ import {
 import { dtcgTypographyValue, dtcgTypographyValueSchema } from './typography-token-value'
 import { colorTokenAliasSchema, colorTokenIdFromAlias, deckColorToken, designColorTokenGroup, designColorTokenGroupSchema, type ColorTokenAlias, type ColorTokenId, type DeckColorToken, type DeckColorTokenInput } from './color-tokens'
 import { resolutionAdaptationSchema } from './resolution-adaptation-schema'
+import { deviceSceneSchema, deviceSceneIssue, type DeviceScene } from './device-scene'
 
 export const designDocumentSchemaVersion = 2 as const
 
@@ -37,6 +38,12 @@ export const designImageAssetKindValues = [
   'reference',
   'unknown',
 ] as const
+
+/** What a document asset is: a picture an IMAGE layer shows (designImageAssetKindValues), or a 'mask' — a shape, not a
+ * picture: a VECTOR that names it draws its outline and transparency in the layer's own paint, so a pattern a port drew
+ * as an image (a halftone, a candle chart, a cloud) takes the deck's colours (2026-11-27). An IMAGE layer never shows a
+ * mask, so its assetKind keeps the picture kinds alone. */
+export const designAssetKindValues = [...designImageAssetKindValues, 'mask'] as const
 
 /** Figma `scaleMode`: FILL = CSS object-fit cover, FIT = contain, STRETCH = fill. */
 export const imageScaleModeValues = ['FILL', 'FIT', 'STRETCH'] as const
@@ -146,14 +153,72 @@ export const designBackgroundBlurEffectSchema = z.object({
   radius: z.number().finite().min(0),
 }).strict()
 
+/**
+ * Figma `NOISE`, monochrome: an overlay of uniform grey noise at `strength`
+ * opacity over its owner's own paint (a slide's background, a shape's fill and
+ * stroke), keeping that paint's alpha. A grain is one document unit, so it
+ * scales with the design; the owner's id fixes the pattern.
+ */
+export const designNoiseEffectSchema = z.object({
+  type: z.literal('NOISE'),
+  strength: z.number().finite().min(0).max(1),
+  visible: z.boolean(),
+}).strict()
+
 /** Layer effects (Figma `Effect` names), painted in list order. */
 export const designEffectSchema = z.discriminatedUnion('type', [
   designDropShadowEffectSchema,
   designLayerBlurEffectSchema,
   designBackgroundBlurEffectSchema,
+  designNoiseEffectSchema,
 ])
 
+/** Effects of the layers that paint no noise: text, images, vectors and devices. */
+export const designLayerEffectSchema = z.discriminatedUnion('type', [
+  designDropShadowEffectSchema,
+  designLayerBlurEffectSchema,
+  designBackgroundBlurEffectSchema,
+])
+
+export const designLayerEffectListSchema = z.array(designLayerEffectSchema).max(16)
+
+/** A shape's effects: the layer effects and noise on its own paint. */
 export const designEffectListSchema = z.array(designEffectSchema).max(16)
+
+/** A slide's effects paint over its background, under its layers. */
+export const designSlideEffectListSchema = z.array(designNoiseEffectSchema).max(16)
+
+/**
+ * A flat frame's bezel paints, bottom to top like Figma fills: a base gradient
+ * can carry local glows above it. Unlike layer fills a bezel stacks several
+ * paints and holds no image. An empty list means no bezel paint (transparent).
+ */
+export const designBezelPaintListSchema = z.array(designPaintSchema).max(8)
+  .refine((paints) => !paints.some((paint) => paint.type === 'IMAGE'), 'Bezel paints are colours or gradients.')
+
+/**
+ * Figma `INNER_SHADOW`: the drop shadow's shape without `render`. Inner shadows
+ * are cast inward from the frame's outer edge, over the bezel and under the screen.
+ */
+export const designInnerShadowEffectSchema = z.object({
+  type: z.literal('INNER_SHADOW'),
+  offset: z.object({ x: z.number().finite(), y: z.number().finite() }).strict(),
+  radius: z.number().finite().min(0),
+  spread: z.number().finite().default(0),
+  color: z.string().min(1).max(120),
+}).strict()
+
+/**
+ * Bezel effects. Like layer effects they map to CSS in list order: the first
+ * inner shadow is drawn on top. A background blur shows through translucent
+ * bezel paint only.
+ */
+export const designBezelEffectSchema = z.discriminatedUnion('type', [
+  designInnerShadowEffectSchema,
+  designBackgroundBlurEffectSchema,
+])
+
+export const designBezelEffectListSchema = z.array(designBezelEffectSchema).max(16)
 
 /**
  * Where a drop shadow is painted when its writer does not say: text and vector
@@ -163,10 +228,17 @@ export function defaultDropShadowRender(type: DesignLayerType): DesignDropShadow
   return type === 'TEXT' || type === 'VECTOR' ? 'ink' : 'box'
 }
 
+/** Saved OpenType tags, not browser/UI defaults. Empty means the font's normal features. */
+export const designFontFeaturesSchema = z.record(
+  z.string().regex(/^[A-Za-z0-9]{4}$/),
+  z.number().int().min(0).max(65535),
+).refine((features) => Object.keys(features).length <= 32, 'At most 32 OpenType features.')
+
 export const designTypographySchema = z.object({
   fontFamily: z.string().optional(),
   fontWeight: z.union([z.string(), z.number()]).optional(),
   fontStyle: z.enum(['normal', 'italic']).optional(),
+  fontFeatures: designFontFeaturesSchema.optional(),
   fontSize: z.number().positive().optional(),
   lineHeight: z.union([z.string(), z.number()]).optional(),
   letterSpacing: z.union([z.string(), z.number()]).optional(),
@@ -197,6 +269,7 @@ export const designTextStyleTypographySchema = designTypographySchema.pick({
   letterSpacing: true,
 }).required().extend({
   fontStyle: designTypographySchema.shape.fontStyle,
+  fontFeatures: designTypographySchema.shape.fontFeatures,
 })
 
 /** A deck text style as generation contracts pass it around; documents store it as a typography token. */
@@ -260,6 +333,8 @@ export const designRichTextRunSchema = z.object({
   /** Exact immutable source rich-text run used to authorize a localized emphasis style. */
   localizationSourceRunIndex: z.number().int().min(0).max(1_000).optional(),
   style: designTypographySchema.partial().optional(),
+  /** Local design pixels above the baseline (negative moves down). Size lives in style.fontSize. */
+  baselineShift: z.number().finite().optional(),
   /** Omitted: the run keeps the layer's fills. */
   fills: designPaintListSchema.optional(),
 }).strict()
@@ -294,12 +369,25 @@ export type TextAutoResize = (typeof textAutoResizeValues)[number]
 export const leadingTrimValues = ['NONE', 'CAP_HEIGHT'] as const
 export type LeadingTrim = (typeof leadingTrimValues)[number]
 
+/** Geometry is local to this viewBox and scales with the layer frame. Never an external SVG reference. */
+export const designTextPathSchema = z.object({
+  pathData: z.string().min(1).max(100_000).regex(/^[Mm][\d\s.,+eE\-MmZzLlHhVvCcSsQqTtAa]+$/),
+  viewBox: z.object({
+    x: z.number().finite(), y: z.number().finite(),
+    width: z.number().finite().positive(), height: z.number().finite().positive(),
+  }).strict(),
+  /** Percentage of path length; allows centering without measuring a browser-dependent length. */
+  startOffset: z.number().min(0).max(100),
+  textAnchor: z.enum(['start', 'middle', 'end']),
+}).strict()
+
 export const textLayerSchema = designLayerBaseSchema.extend({
   type: z.literal('TEXT'),
   characters: z.string(),
   textStyleId: z.string().min(1).max(120).optional(),
   styleOverrides: designTextStyleTypographySchema.partial().optional(),
   styleRuns: z.array(designRichTextRunSchema).optional(),
+  textPath: designTextPathSchema.optional(),
   style: designTypographySchema.default({}),
   fills: designPaintListSchema.default([{ type: 'SOLID', color: '#FFFFFF', opacity: 1 }]),
   /**
@@ -323,7 +411,7 @@ export const textLayerSchema = designLayerBaseSchema.extend({
    * 기존 문서와 AI 생성 경로는 영향이 없다.
    */
   leadingTrim: z.enum(leadingTrimValues).optional(),
-  effects: designEffectListSchema.default([]),
+  effects: designLayerEffectListSchema.default([]),
 }).strict()
 
 export const imageLayerSchema = designLayerBaseSchema.extend({
@@ -363,6 +451,16 @@ export const imageLayerSchema = designLayerBaseSchema.extend({
         c: z.number(),
         d: z.number(),
       }).strict().optional(),
+      /** Derived readiness; missing source dimensions never become an affine approximation. */
+      projectionStatus: z.enum(['loading', 'error']).optional(),
+      /** Source-owned perspective pose, normalized around the image frame center.
+       * TL/TR/BR/BL; derived on source edits, never a second camera or screenshot. */
+      perspectiveQuad: z.tuple([
+        z.object({ x: z.number(), y: z.number() }).strict(),
+        z.object({ x: z.number(), y: z.number() }).strict(),
+        z.object({ x: z.number(), y: z.number() }).strict(),
+        z.object({ x: z.number(), y: z.number() }).strict(),
+      ]).optional(),
     }).strict(),
   ]).optional(),
   cornerRadius: z.number().min(0).optional(),
@@ -387,10 +485,13 @@ export const imageLayerSchema = designLayerBaseSchema.extend({
     blur: z.number().min(0).optional(),
   }).strict().default({}),
   alt: z.string().max(240).optional(),
-  effects: designEffectListSchema.default([]),
+  effects: designLayerEffectListSchema.default([]),
 }).strict().refine(
   (layer) => layer.tilt === undefined || layer.presentation?.kind !== 'linkedMagnifier',
   { message: 'Linked magnifiers inherit their source pose and cannot own image tilt.', path: ['tilt'] },
+).refine(
+  layer => layer.presentation?.kind !== 'linkedMagnifier' || !layer.presentation.projection || !layer.presentation.perspectiveQuad,
+  { message: 'Linked magnifiers use either affine or perspective pose, not both.', path: ['presentation'] },
 )
 
 /** What an omitted IMAGE `crop` looks like: centred, unzoomed. */
@@ -414,45 +515,83 @@ export const vectorLayerSchema = designLayerBaseSchema.extend({
   viewBox: z.string().max(120).optional(),
   /** Empty keeps the SVG's own paint; one paint tints it. */
   fills: designPaintListSchema.default([]),
-  effects: designEffectListSchema.default([]),
+  effects: designLayerEffectListSchema.default([]),
 }).strict()
+
+/** Stylized directional projection of the visible opaque device triangles onto
+ * a contact plane. This is not a complete physical lighting simulation. */
+export const mockupGroundShadowSchema = z.object({
+  planeTiltDegrees: z.number().min(15).max(75),
+  directionDegrees: z.number().min(-180).max(180),
+  length: z.number().min(0).max(1),
+  softness: z.number().min(0).max(0.08),
+  opacity: z.number().min(0).max(1),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+}).strict()
+export type MockupGroundShadow = z.infer<typeof mockupGroundShadowSchema>
 
 export const mockupLayerSchema = designLayerBaseSchema.extend({
   type: z.literal('MOCKUP'),
+  /** Omitted preserves the legacy orthographic camera without adding a default. */
+  camera: z.object({ verticalFovDegrees: z.number().min(1).max(60) }).strict().optional(),
+  groundShadow: mockupGroundShadowSchema.optional(),
   device: z.object({
     type: z.string().default('iphone-17'),
     frameStyle: z.enum(['mockup', 'flat']).default('mockup'),
+    /** Hardware orientation, before layer tilt/rotation. App UI stays upright.
+     * Omission preserves the model's native orientation without a saved default. */
+    orientation: z.enum(['portrait', 'landscape']).optional(),
+    /** Explicit frontal GLB presentation. Omitted flat preserves the legacy CSS frame. */
+    flatStyle: z.enum(['hardware', 'screen']).optional(),
     /**
      * 바디 컬러웨이 id (`shared/constants/device-colorways`). 생략하면 GLB 원본 색.
      * 렌더러가 바디 머티리얼의 색조만 바꾸고 명암 구조는 보존한다.
      */
     colorway: z.string().max(40).optional(),
+    /** Explicit physical-model finish. Omitted preserves every legacy material. */
+    appearance: z.enum(['clay', 'polished-steel', 'screen']).optional(),
+    /** Front rim tint only; never changes the screenshot or rear camera lenses. */
+    bezelColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    /** Omitted preserves the existing model/flat appearance; no default is materialized. */
+    cutout: z.enum(['island', 'notch', 'none']).optional(),
   }).strict().default({ type: 'iphone-17', frameStyle: 'mockup' }),
   screenBinding: z.object({
     appImageIndex: z.number().int().min(0).nullable().optional(),
     assetRef: z.string().max(MAX_ASSET_REF_LENGTH).optional(),
   }).strict().default({}),
-  /** Active screenshot presentation. Starts as cover; manual framing may reveal the aperture. */
+  /** Active screenshot presentation. Defaults to cover; manual framing may reveal the aperture. */
   screenFraming: z.object({
+    /** Omitted legacy values retain cover without materializing a new document field. */
+    fit: z.enum(['cover', 'contain']).optional(),
+    /** Set only by an explicit user framing edit. Agents preserve the whole framing. */
+    userConfirmed: z.literal(true).optional(),
     focusX: z.number().min(0).max(100).default(50),
     focusY: z.number().min(0).max(100).default(50),
     /** Direct screen-space translation, measured as a percentage of the screen aperture. */
     offsetX: z.number().min(-400).max(400).optional(),
     offsetY: z.number().min(-400).max(400).optional(),
-    /** 1 = initial cover scale. Manual framing may scale below it. */
+    /** 1 = selected fit scale. Manual framing may scale below it. */
     zoom: z.number().min(0.1).max(4).default(1),
     /** Effective per-axis source scale. Omitted legacy values fall back to zoom. */
     scaleX: z.number().min(0.1).max(4).optional(),
     scaleY: z.number().min(0.1).max(4).optional(),
   }).strict().optional(),
   tilt: z.object({
+    // Degrees. Renderer uses XYZ Euler(-rotationX, rotationY, -layer.rotation)
+    // in Y-up world space; canvas Y is downward. Preserve these signs in pose solving.
     rotationX: z.number().default(0),
     rotationY: z.number().default(0),
   }).strict().default({ rotationX: 0, rotationY: 0 }),
   frameStyle: z.object({
     borderRadius: z.number().min(0).optional(),
+    /** Omission keeps the historical circular arc. Continuous corners meet straight edges with zero curvature. */
+    cornerCurve: z.enum(['circular', 'continuous']).optional(),
     bezelWidth: z.number().min(0).optional(),
+    /** The solid colour of a frame without bezelFills. */
     bezelColor: z.string().optional(),
+    /** The bezel paint, bottom to top; wins over bezelColor. An empty list paints no bezel. */
+    bezelFills: designBezelPaintListSchema.optional(),
+    bezelEffects: designBezelEffectListSchema.optional(),
   }).strict().default({}),
   shadow: z.object({
     enabled: z.boolean().default(true),
@@ -460,8 +599,20 @@ export const mockupLayerSchema = designLayerBaseSchema.extend({
     offsetY: z.number().optional(),
     color: z.string().optional(),
   }).strict().default({ enabled: true }),
-  effects: designEffectListSchema.default([]),
-}).strict()
+  effects: designLayerEffectListSchema.default([]),
+}).strict().refine(layer => layer.camera === undefined || layer.device.frameStyle === 'mockup', {
+  message: 'Perspective cameras require a 3D mockup. Flat frames are orthographic.', path: ['camera'],
+}).refine(layer => layer.device.flatStyle === undefined || layer.device.frameStyle === 'flat', {
+  message: 'Flat presentation requires a flat frame.', path: ['device', 'flatStyle'],
+}).refine(layer => layer.device.orientation === undefined || layer.device.frameStyle === 'mockup' || layer.device.flatStyle !== undefined, {
+  message: 'Device orientation requires native hardware or screen rendering.', path: ['device', 'orientation'],
+}).refine(layer => layer.groundShadow === undefined || layer.device.frameStyle === 'mockup' || layer.device.flatStyle !== undefined, {
+  message: 'Ground shadows require device geometry. Legacy flat frames have none.', path: ['groundShadow'],
+}).refine(
+  // A native flat style draws the same GLB, its finish and front bezel included; only a Legacy CSS frame has none.
+  layer => (layer.device.appearance === undefined && layer.device.bezelColor === undefined) || layer.device.frameStyle === 'mockup' || layer.device.flatStyle !== undefined,
+  { message: 'Physical finishes require a device model. Legacy flat frames have none.', path: ['device', 'appearance'] },
+)
 
 export const designLayerSchema: z.ZodType<
   | z.infer<typeof textLayerSchema>
@@ -469,7 +620,7 @@ export const designLayerSchema: z.ZodType<
   | z.infer<typeof shapeLayerSchema>
   | z.infer<typeof vectorLayerSchema>
   | z.infer<typeof mockupLayerSchema>
-  | (DesignLayerBase & { type: 'GROUP'; children: DesignLayer[] })
+  | (DesignLayerBase & { type: 'GROUP'; children: DesignLayer[]; deviceScene?: DeviceScene })
 > = z.lazy(() => z.discriminatedUnion('type', [
   textLayerSchema,
   imageLayerSchema,
@@ -479,12 +630,13 @@ export const designLayerSchema: z.ZodType<
   designLayerBaseSchema.extend({
     type: z.literal('GROUP'),
     children: z.array(designLayerSchema).default([]),
+    deviceScene: deviceSceneSchema.optional(),
   }).strict(),
 ]))
 
 export const designAssetSchema = z.object({
   id: z.string().min(1).max(160),
-  kind: z.enum(designImageAssetKindValues),
+  kind: z.enum(designAssetKindValues),
   url: z.string().max(1200).optional(),
   dataUri: z.string().max(2_000_000).optional(),
   label: z.string().max(120).optional(),
@@ -521,6 +673,8 @@ export const designDocumentSchema = z.object({
     id: z.string().min(1).max(160),
     index: z.number().int().min(0),
     fills: designPaintListSchema.default([]),
+    /** Absent on slides without effects. */
+    effects: designSlideEffectListSchema.optional(),
     children: z.array(designLayerSchema).default([]),
   }).strict()),
   assets: z.array(designAssetSchema).default([]),
@@ -535,13 +689,17 @@ export const designDocumentSchema = z.object({
   }).strict().optional(),
   /** Opt-in template post-generation layout policy. Absent legacy seals stay unchanged. */
   resolutionAdaptation: resolutionAdaptationSchema.optional(),
-}).strict()
+}).strict().superRefine((document, context) => {
+  const groupId = deviceSceneIssue(document)
+  if (groupId) context.addIssue({ code: 'custom', message: `Device scene ${groupId} requires regeneration before changing its pose or raster attachments.`, path: ['frames'] })
+})
 
 export type DesignDocument = z.infer<typeof designDocumentSchema>
 export type DesignSlide = DesignDocument['frames'][number]
 export type DesignLayerType = (typeof designLayerTypeValues)[number]
 export type DesignShapeLayerType = (typeof designShapeLayerTypeValues)[number]
 export type DesignImageAssetKind = (typeof designImageAssetKindValues)[number]
+export type DesignAssetKind = (typeof designAssetKindValues)[number]
 export type DesignProvenance = z.infer<typeof designProvenanceSchema>
 export type DesignPaint = z.infer<typeof designPaintSchema>
 export type DesignSolidPaint = Extract<DesignPaint, { type: 'SOLID' }>
@@ -553,7 +711,12 @@ export type DesignGradientStop = z.infer<typeof designGradientStopSchema>
 /** A shape's stroke as one value: its first stroke paint and the stroke weight. */
 export type DesignStroke = { paint: DesignPaint; width: number }
 export type DesignEffect = z.infer<typeof designEffectSchema>
+export type DesignNoiseEffect = z.infer<typeof designNoiseEffectSchema>
+/** An effect of a layer that paints no noise (designLayerEffectListSchema). */
+export type DesignLayerEffect = z.infer<typeof designLayerEffectSchema>
 export type DesignDropShadowEffect = z.infer<typeof designDropShadowEffectSchema>
+export type DesignInnerShadowEffect = z.infer<typeof designInnerShadowEffectSchema>
+export type DesignBezelEffect = z.infer<typeof designBezelEffectSchema>
 export type DesignAsset = z.infer<typeof designAssetSchema>
 export type DesignTextStyle = z.infer<typeof designTextStyleSchema>
 export type DesignTypographyToken = z.infer<typeof designTypographyTokenSchema>
@@ -759,4 +922,55 @@ export function isShapeLayer(layer: { type?: unknown } | null | undefined): bool
 export interface DesignLayerPatch {
   layerId: string
   patch: Partial<DesignLayer>
+}
+
+/** Native flat styles use the same registered GLB and screen UV as 3D. */
+export function usesMockupDeviceModel(layer: MockupLayer): boolean {
+  return layer.device.frameStyle === 'mockup' || layer.device.flatStyle !== undefined
+}
+
+type MockupFrameStyle = MockupLayer['frameStyle']
+
+/**
+ * A flat frame's bezel paints, bottom to top: its bezelFills, else its solid
+ * bezelColor, else none (the renderer then draws its default bezel).
+ */
+export function mockupBezelPaints(frameStyle: MockupFrameStyle): DesignPaint[] {
+  if (frameStyle.bezelFills) return frameStyle.bezelFills
+  return frameStyle.bezelColor === undefined ? [] : [{ type: 'SOLID', color: frameStyle.bezelColor, opacity: 1 }]
+}
+
+/**
+ * The bezel paints a legacy flat frame draws. A frame drawn from a device model
+ * has no bezel paint, so paint walkers skip whatever bezelFills it keeps.
+ */
+export function flatMockupBezelFills(layer: MockupLayer): DesignPaint[] | undefined {
+  return usesMockupDeviceModel(layer) ? undefined : layer.frameStyle.bezelFills
+}
+
+/**
+ * `current` with `patch` laid over it. A solid colour replaces the bezel paint, so
+ * a patch that sets bezelColor without bezelFills removes bezelFills.
+ */
+export function mergeMockupFrameStyle(current: MockupFrameStyle, patch: Partial<MockupFrameStyle>): MockupFrameStyle {
+  const merged = { ...current, ...patch }
+  if (patch.bezelColor === undefined || patch.bezelFills !== undefined) return merged
+  const { bezelFills: _replaced, ...solid } = merged
+  return solid
+}
+
+/**
+ * The frame style with bezel paint `index` (bottom to top) set to `paint`; no paint
+ * removes it. A frame painted by its solid colour gets that colour as its first paint.
+ */
+export function withMockupBezelPaint(
+  frameStyle: MockupFrameStyle,
+  index: number,
+  paint: DesignPaint | undefined,
+): MockupFrameStyle {
+  const paints = [...mockupBezelPaints(frameStyle)]
+  if (paint) paints[Math.min(index, paints.length)] = paint
+  else if (index < paints.length) paints.splice(index, 1)
+  else return frameStyle
+  return { ...frameStyle, bezelFills: paints }
 }

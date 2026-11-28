@@ -138,10 +138,14 @@ function patchScopeForKey(key: string): Scope[] {
     case 'characters':
     case 'styleRuns':
       return ['text']
+    case 'textPath':
+      return ['style']
     case 'assetRef':
       return ['asset']
     case 'screenBinding':
       return ['asset', 'binding']
+    case 'camera':
+    case 'groundShadow':
     case 'tilt':
     case 'effects':
     case 'scaleMode':
@@ -202,6 +206,15 @@ export function filterDesignLayerPatchByPolicy(
       if (layerAllowsScope(layer, 'asset') && layerAllowsScope(layer, 'binding')) {
         out.screenBinding = value
       }
+      continue
+    }
+    if (key === 'device' && layer.type === 'MOCKUP' && value && typeof value === 'object'
+      && (value as Record<string, unknown>).orientation !== layer.device.orientation
+      && (!layerAllowsScope(layer, 'position') || !layerAllowsScope(layer, 'size'))) {
+      const device = { ...value as Record<string, unknown> }
+      if (layer.device.orientation) device.orientation = layer.device.orientation
+      else delete device.orientation
+      setIfAllowed(layer, out, key, device, ['style'])
       continue
     }
     setIfAllowed(layer, out, key, value, patchScopeForKey(key))

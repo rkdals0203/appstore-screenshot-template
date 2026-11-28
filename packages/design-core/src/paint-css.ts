@@ -10,7 +10,7 @@
  * 경우만 받는다.
  */
 
-import { isGradientPaint, type DesignGradientPaint, type DesignPaint } from './design-document'
+import { isGradientPaint, mockupBezelPaints, type DesignGradientPaint, type DesignPaint, type MockupLayer } from './design-document'
 import {
   linearCssCoordinates,
   linearGeometryFromAngle,
@@ -56,6 +56,32 @@ export function designPaintToCss(paint: DesignPaint | undefined, size: PaintSize
   if (paint.type === 'SOLID') return colorWithAlpha(paint.color, paint.opacity)
   if (isGradientPaint(paint)) return designGradientToCss(paint, size)
   return `url("${paint.assetRef}")`
+}
+
+/**
+ * A paint list (bottom to top) as one CSS `background` value. CSS lists the top
+ * layer first and takes a plain colour only in its bottom layer, so a solid above
+ * the bottom is drawn as a one-colour gradient. Undefined when nothing is painted.
+ */
+export function designPaintsToCss(paints: readonly DesignPaint[], size: PaintSize = UNIT_PAINT_SIZE): string | undefined {
+  const layers: string[] = []
+  paints.forEach((paint, index) => {
+    const css = designPaintToCss(paint, size)
+    if (css) layers.unshift(index > 0 && paint.type === 'SOLID' ? `linear-gradient(${css}, ${css})` : css)
+  })
+  return layers.length ? layers.join(', ') : undefined
+}
+
+/**
+ * One plain colour standing for a flat frame's bezel where a single colour must do:
+ * the bottom paint's colour or first gradient stop. `transparent` for an empty
+ * bezel paint list; undefined when the frame keeps the renderer's default bezel.
+ */
+export function mockupBezelColor(frameStyle: MockupLayer['frameStyle']): string | undefined {
+  const bottom = mockupBezelPaints(frameStyle)[0]
+  if (!bottom) return frameStyle.bezelFills ? 'transparent' : undefined
+  if (bottom.type === 'SOLID') return colorWithAlpha(bottom.color, bottom.opacity)
+  return isGradientPaint(bottom) ? bottom.gradientStops[0]?.color : undefined
 }
 
 export type GradientCssInput =

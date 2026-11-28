@@ -6,7 +6,9 @@ metadata, queries, edits, geometry, typography, and DOM-free style calculations.
 Editor UI, rendering, fonts/assets, account services, and IO are not included.
 
 `npm run build` compiles those entries and their dependency closure into ESM and
-declarations. `npm pack` includes the compiled files, canonical JSON Schema and this README. It
+declarations, then emits the public JSON Schema from that compiled runtime.
+The Cloud schema endpoint and public porting distribution use this same generated file.
+`npm pack` rebuilds and includes the compiled files, canonical JSON Schema and this README. It
 does not require a TypeScript loader, React, a DOM, or repository aliases.
 Node 20.19+ is required. ESM `import` and CommonJS `require` resolve the same compiled
 ESM files, including when existing `tsx` scripts run in a CommonJS host. There is no

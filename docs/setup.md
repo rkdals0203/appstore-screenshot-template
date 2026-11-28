@@ -14,8 +14,8 @@ codex plugin marketplace add rkdals0203/appstore-screenshot-template
 codex plugin add appstore-screenshot-template@crescreendo
 ```
 
-Open the plugin in Codex and use **Connect**. Sign in to Crescreendo and approve the
-access you choose. The plugin supplies both the skill and remote server settings;
+Open the plugin in Codex and use **Connect**, then approve the AI connection in the
+temporary editor. No Crescreendo account is needed to start. The plugin supplies both the skill and remote server settings;
 do not also run `codex mcp add`. Start a new conversation if tools are not loaded.
 
 ## Claude Code plugin
@@ -68,7 +68,7 @@ callback popup; when blocked, finish in the same tab and reopen the returned edi
 
 **Save to project** asks you to sign in and then choose an existing app, an App Store
 result or a manually named app. The document and its edits stay intact. Canceling sign-in
-or save keeps the current work open. Crescreendo AI also requires an account and credits.
+or save keeps the current work open.
 
 ## Manual recovery
 
@@ -122,13 +122,9 @@ Official references: [Codex plugins](https://developers.openai.com/plugins/build
 · [Claude Code plugins](https://code.claude.com/docs/en/plugins-reference)
 · [Claude Code MCP](https://code.claude.com/docs/en/mcp).
 
-## Reconstruction and AI editing
+## Cost
 
 The skill, plugin, connection, reconstruction, editing with your own AI, manual editing
-and watermark-free PNG export are free. Free accounts can save multiple documents under
-one app. Pro supports more apps and full history. Your AI provider bills its own usage.
-
-The optional `start_adaptation` tool runs Crescreendo AI on a published template, with
-account login and approved Crescreendo AI credits. Guest connections cannot query a wallet
-or start that paid task. This integration does not change existing account credit or billing
-rules. Always read the service's current capabilities before continuing a paid operation.
+and watermark-free PNG export are free. Your AI provider bills its own usage. The MCP
+tools this skill uses do not call paid generation models; any other tool the service
+lists states its own terms in its description.

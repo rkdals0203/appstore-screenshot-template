@@ -6,23 +6,57 @@
  * projection; callers must never persist the filtered slide copies returned here.
  */
 
-import type { DesignLayer, DesignSlide } from './design-document'
-import { hasImageTilt, resolveImagePlane } from './image-plane'
-import { IDENTITY_DESIGN_TRANSFORM, designLayerLocalToParent, multiplyDesignTransforms, mapDesignFrameBounds, type DesignTransform2D } from './design-transform'
+import type { DesignFrame, DesignLayer, DesignSlide } from './design-document'
+import { hasPlaneTilt, resolveImagePlane } from './image-plane'
+import { IDENTITY_DESIGN_TRANSFORM, designLayerLocalToParent, multiplyDesignTransforms, mapDesignFrameBounds, translateDesignTransform, type DesignTransform2D } from './design-transform'
 
-/**
- * Rotated-frame horizontal reach safety. A 2D rectangle is exact before this multiplier; mockup
- * projections can extend slightly past their authoring frame, so omission is riskier than an extra
- * derived render.
- */
-const BLEED_SAFETY = 1.15
+/** Renderer supplies the posed model and ground silhouette in the parent's coordinates.
+ * null means geometry is not ready: keep the projection instead of guessing a smaller box.
+ * Server-only callers conservatively keep posed devices until actual geometry is available. */
+export type PanoramaBoundsResolver = (layer: DesignLayer) => DesignFrame | null | undefined
 
-function horizontalReach(layer: DesignLayer, parent: DesignTransform2D): { min: number; max: number } {
-  const tilted = layer.type === 'IMAGE' && hasImageTilt(layer)
-  const local = tilted && layer.type === 'IMAGE' ? resolveImagePlane(layer).transform : designLayerLocalToParent(layer)
-  const bounds = mapDesignFrameBounds(multiplyDesignTransforms(parent, local), layer.frame)
-  const extra = tilted ? 0 : bounds.width * (BLEED_SAFETY - 1) / 2
-  return { min: bounds.x - extra, max: bounds.x + bounds.width + extra }
+function mapBounds(bounds: DesignFrame, transform: DesignTransform2D): DesignFrame {
+  return mapDesignFrameBounds(multiplyDesignTransforms(transform, translateDesignTransform(bounds.x, bounds.y)), bounds)
+}
+function union(a: DesignFrame, b: DesignFrame): DesignFrame {
+  const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y)
+  return { x, y, width: Math.max(a.x + a.width, b.x + b.width) - x, height: Math.max(a.y + a.height, b.y + b.height) - y }
+}
+function padded(bounds: DesignFrame, pad: number, dx = 0, dy = 0): DesignFrame {
+  return { x: bounds.x - pad + dx, y: bounds.y - pad + dy, width: bounds.width + pad * 2, height: bounds.height + pad * 2 }
+}
+function horizontalReach(layer: DesignLayer, parent: DesignTransform2D, resolve?: PanoramaBoundsResolver): { min: number; max: number } {
+  const local = hasPlaneTilt(layer) ? resolveImagePlane(layer).transform : designLayerLocalToParent(layer)
+  const projected = resolve?.(layer)
+  const unknownModel = projected === null || projected === undefined && layer.type === 'MOCKUP'
+    && layer.device.frameStyle === 'mockup' && !!(layer.tilt.rotationX || layer.tilt.rotationY || layer.camera || layer.groundShadow)
+  if (unknownModel) return { min: -Infinity, max: Infinity }
+  let bounds: DesignFrame = { x: 0, y: 0, width: layer.frame.width, height: layer.frame.height }
+  // Renderer model bounds already include the layer rotation. Project effects in that same space.
+  const rotation = projected ? (layer.rotation * Math.PI / 180) : 0
+  const shadow = (box: DesignFrame, radius: number, dx: number, dy: number) => padded(box,
+    radius * (Math.abs(Math.cos(rotation)) + Math.abs(Math.sin(rotation))),
+    dx * Math.cos(rotation) - dy * Math.sin(rotation), dx * Math.sin(rotation) + dy * Math.cos(rotation))
+  if (projected) bounds = projected
+  if ('strokeWeight' in layer && layer.strokeWeight) bounds = padded(bounds, layer.strokeWeight / 2)
+  if (layer.type === 'MOCKUP' && layer.device.frameStyle === 'flat' && !layer.device.flatStyle && layer.shadow.enabled) {
+    // CSS box shadow uses half-radius sigma; continuous curves use drop-shadow's full sigma.
+    const sigma = (layer.shadow.blur ?? 24) * (layer.frameStyle.cornerCurve === 'continuous' ? 1 : .5)
+    bounds = union(bounds, shadow(bounds, sigma * 4 + 1, 0, layer.shadow.offsetY ?? 10))
+  }
+  if ('effects' in layer) {
+    const source = bounds
+    // CSS ink filters stack; box shadows are parallel projections of the source box.
+    for (const effect of layer.effects) if (effect.type === 'DROP_SHADOW') {
+      const ink = effect.render === 'ink'
+      const reach = ink ? Math.max(0, effect.radius + effect.spread) * 4 + 1
+        : Math.max(0, effect.radius * 2 + effect.spread) + 1
+      bounds = union(bounds, shadow(ink ? bounds : source, reach, effect.offset.x, effect.offset.y))
+    }
+    for (const effect of layer.effects) if (effect.type === 'LAYER_BLUR') bounds = padded(bounds, effect.radius * 4 + 1)
+  }
+  const output = mapBounds(bounds, projected ? parent : multiplyDesignTransforms(parent, local))
+  return { min: output.x, max: output.x + output.width }
 }
 
 /**
@@ -54,15 +88,16 @@ export function designLayerReachesPanoramaWindow(
   shift: number,
   slideWidth: number,
   parent: DesignTransform2D = IDENTITY_DESIGN_TRANSFORM,
+  resolveBounds?: PanoramaBoundsResolver,
 ): boolean {
   if (!layer.visible) return false
   // Callers pass the top-level canonical root here; nested layers never carry the scope.
   if (shift !== 0 && isHomeScopedPanoramaLayer(layer)) return false
-  const { min, max } = horizontalReach(layer, parent)
+  const { min, max } = horizontalReach(layer, parent, resolveBounds)
   if (max + shift > 0 && min + shift < slideWidth) return true
   if (layer.type === 'GROUP') {
     return layer.children.some((child) => (
-      designLayerReachesPanoramaWindow(child, shift, slideWidth, multiplyDesignTransforms(parent, designLayerLocalToParent(layer)))
+      designLayerReachesPanoramaWindow(child, shift, slideWidth, multiplyDesignTransforms(parent, designLayerLocalToParent(layer)), resolveBounds)
     ))
   }
   return false
@@ -84,6 +119,7 @@ export function panoramaSlidesForWindow(
   windowIndex: number,
   slideWidth: number,
   gutter = 0,
+  resolveBounds?: PanoramaBoundsResolver,
 ): PanoramaSlideRender[] {
   const out: PanoramaSlideRender[] = []
   for (const slide of slides) {
@@ -94,7 +130,7 @@ export function panoramaSlidesForWindow(
     }
     const offsetX = panoramaWindowOffsetX(slide.index, windowIndex, slideWidth, gutter)
     const layers = slide.children.filter((layer) => (
-      designLayerReachesPanoramaWindow(layer, offsetX, slideWidth)
+      designLayerReachesPanoramaWindow(layer, offsetX, slideWidth, IDENTITY_DESIGN_TRANSFORM, resolveBounds)
     ))
     if (layers.length === 0) continue
     out.push({ slide: { ...slide, children: layers }, offsetX })
@@ -117,8 +153,9 @@ export function panoramaPaintSlicesForWindow(
   windowIndex: number,
   slideWidth: number,
   gutter = 0,
+  resolveBounds?: PanoramaBoundsResolver,
 ): PanoramaPaintSlice[] {
-  const visible = panoramaSlidesForWindow(slides, windowIndex, slideWidth, gutter)
+  const visible = panoramaSlidesForWindow(slides, windowIndex, slideWidth, gutter, resolveBounds)
   // Explicit order is opt-in. Old documents retain their band/HOME semantics.
   // Keep single-layer slices so a later HOME slide cannot override deck order.
   if (visible.some(({ slide }) => slide.children.some(layer => layer.extensions?.crescreendo?.panoramaPaintIndex != null))) {

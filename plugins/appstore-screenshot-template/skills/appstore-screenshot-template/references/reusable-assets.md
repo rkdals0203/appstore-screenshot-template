@@ -14,9 +14,8 @@ the normal project resource contract. Never invent asset IDs or infer file avail
 from a supported layer type.
 
 If discovery is unavailable, describe that limitation and use accessible source evidence.
-Do not download an old local editor, inspect private bundles, or claim to have searched
-an unavailable library. Check the actual connected tool schema instead of assuming
-commands or catalog fields exist.
+Do not inspect private bundles or claim to have searched an unavailable library. Check the
+actual connected tool schema instead of assuming commands or catalog fields exist.
 
 ## Compare before selecting
 

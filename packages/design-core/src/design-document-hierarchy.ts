@@ -4,6 +4,7 @@ import type {
   DesignFrame,
   DesignLayer,
   DesignSlide,
+  MockupLayer,
   TextLayer,
 } from './design-document'
 import {
@@ -352,15 +353,38 @@ function scaleLineHeight(value: string | number | undefined, scale: number): str
   return scaleCssLength(value, scale)
 }
 
-function scaleEffects(effects: readonly DesignEffect[], scale: number): DesignEffect[] {
-  return effects.map((effect) => effect.type === 'DROP_SHADOW'
+/** Noise keeps its strength and its one-unit grain: it is a texture of the document, not a length of the layer. */
+function scaleEffects<T extends DesignEffect>(effects: readonly T[], scale: number): T[] {
+  return effects.map((effect): T => effect.type === 'DROP_SHADOW'
     ? {
         ...effect,
         offset: { x: effect.offset.x * scale, y: effect.offset.y * scale },
         radius: effect.radius * scale,
         spread: effect.spread * scale,
       }
-    : { ...effect, radius: effect.radius * scale })
+    : effect.type === 'NOISE' ? { ...effect } : { ...effect, radius: effect.radius * scale })
+}
+
+/**
+ * A flat frame's style scaled with its layer: corner, bezel width and the bezel
+ * effects' lengths. Bezel paint geometry is relative to the frame box, so it stays.
+ */
+export function scaleMockupFrameStyle(frameStyle: MockupLayer['frameStyle'], scale: number): MockupLayer['frameStyle'] {
+  return {
+    ...frameStyle,
+    borderRadius: frameStyle.borderRadius === undefined ? undefined : frameStyle.borderRadius * scale,
+    bezelWidth: frameStyle.bezelWidth === undefined ? undefined : frameStyle.bezelWidth * scale,
+    ...(frameStyle.bezelEffects ? {
+      bezelEffects: frameStyle.bezelEffects.map((effect) => effect.type === 'INNER_SHADOW'
+        ? {
+            ...effect,
+            offset: { x: effect.offset.x * scale, y: effect.offset.y * scale },
+            radius: effect.radius * scale,
+            spread: effect.spread * scale,
+          }
+        : { ...effect, radius: effect.radius * scale }),
+    } : {}),
+  }
 }
 
 function scaleTextTypography(layer: TextLayer, scale: number): Pick<TextLayer, 'style' | 'styleOverrides' | 'styleRuns'> {
@@ -393,6 +417,7 @@ function scaleTextTypography(layer: TextLayer, scale: number): Pick<TextLayer, '
       : undefined,
     styleRuns: layer.styleRuns?.map((run) => ({
       ...run,
+      ...(run.baselineShift === undefined ? {} : { baselineShift: run.baselineShift * scale }),
       style: run.style ? scaleTypography(run.style) : undefined,
     })),
   }
@@ -416,9 +441,8 @@ function scaleLayerGeometry(
       children: layer.children.map((child) => scaleLayerGeometry(child, scale, true)),
     }
   }
-  const effects = scaleEffects(layer.effects, scale)
   if (layer.type === 'TEXT') {
-    return { ...layer, frame, effects, ...scaleTextTypography(layer, scale) }
+    return { ...layer, frame, effects: scaleEffects(layer.effects, scale), ...scaleTextTypography(layer, scale) }
   }
   if (layer.type === 'IMAGE') {
     return {
@@ -429,7 +453,7 @@ function scaleLayerGeometry(
         ...layer.filters,
         blur: layer.filters.blur === undefined ? undefined : layer.filters.blur * scale,
       },
-      effects,
+      effects: scaleEffects(layer.effects, scale),
     }
   }
   if (isShapeLayer(layer)) {
@@ -439,31 +463,23 @@ function scaleLayerGeometry(
       cornerRadius: layer.cornerRadius === undefined ? undefined : layer.cornerRadius * scale,
       strokeWeight: layer.strokeWeight * scale,
       points: layer.points?.map((point) => ({ x: point.x * scale, y: point.y * scale })),
-      effects,
+      effects: scaleEffects(layer.effects, scale),
     }
   }
   if (layer.type === 'MOCKUP') {
     return {
       ...layer,
       frame,
-      frameStyle: {
-        ...layer.frameStyle,
-        borderRadius: layer.frameStyle.borderRadius === undefined
-          ? undefined
-          : layer.frameStyle.borderRadius * scale,
-        bezelWidth: layer.frameStyle.bezelWidth === undefined
-          ? undefined
-          : layer.frameStyle.bezelWidth * scale,
-      },
+      frameStyle: scaleMockupFrameStyle(layer.frameStyle, scale),
       shadow: {
         ...layer.shadow,
         blur: layer.shadow.blur === undefined ? undefined : layer.shadow.blur * scale,
         offsetY: layer.shadow.offsetY === undefined ? undefined : layer.shadow.offsetY * scale,
       },
-      effects,
+      effects: scaleEffects(layer.effects, scale),
     }
   }
-  return { ...layer, frame, effects }
+  return { ...layer, frame, effects: scaleEffects(layer.effects, scale) }
 }
 
 /** Resize changes layout geometry only. Appearance values (font/stroke/radius/effects)

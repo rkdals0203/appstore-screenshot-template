@@ -8,6 +8,7 @@ import { zipSync } from 'fflate'
 import { designDocumentSchema } from '@crescreendo/design-core/document'
 import { readProject, saveProject, checkProject, packProject, unpackProject, ProjectConflictError, sha256 } from '../dist/index.js'
 import { decodeProjectArchive } from '../dist/project-archive.js'
+import { assertManifestFiles } from '../dist/project-schema.js'
 
 const directories = []
 after(async () => { await Promise.all(directories.map(path => rm(path, { recursive: true, force: true }))) })
@@ -78,6 +79,18 @@ test('edit text, background and app image, move folder, package and reopen witho
   assert.equal(repacked.sha256, packed.sha256)
 })
 
+test('model aliases cannot register two competing files for the same cutout', async () => {
+  const { snapshot } = await fixture()
+  const model = { kind: 'model', bytes: 1, sha256: 'a'.repeat(64) }
+  const manifest = { ...snapshot.manifest, resources: [
+    { ...model, id: 'old', device: 'iphone-17-notch', path: 'assets/old.glb' },
+    { ...model, id: 'new', device: 'iphone-notch', path: 'assets/new.glb' },
+  ] }
+  assert.throws(() => assertManifestFiles(manifest), /duplicate-device-model/)
+  manifest.resources[1].device = 'iphone-no-island'
+  assert.doesNotThrow(() => assertManifestFiles(manifest))
+})
+
 test('stale revisions and simultaneous writers preserve the winner and immutable source', async () => {
   const { root, snapshot } = await fixture()
   const changed = structuredClone(snapshot.document)
@@ -139,6 +152,19 @@ test('check reports missing image/font/model and bad links without treating it a
   // An unfinished draft may still be transported. Packaging isn't render approval.
   const zip = join(await temp(), 'draft.zip')
   assert.equal((await packProject(root, zip)).check.ok, false)
+})
+
+test('native flat requires its model and retains its explicit mode through portable archive round trip', async () => {
+  const { root, spec, snapshot } = await fixture()
+  const doc = structuredClone(snapshot.document)
+  doc.frames[0].children[0].children[1].device.flatStyle = 'screen'
+  const next = await saveProject({ directory: root, expectedRevision: snapshot.revision, document: doc, spec })
+  assert.ok((await checkProject(root)).issues.some(issue => issue.code === 'missing-model'))
+  const parent = await temp(), zip = join(parent, 'native-flat.zip')
+  await packProject(root, zip)
+  await unpackProject(zip, join(parent, 'reopened'))
+  assert.deepEqual((await readProject(join(parent, 'reopened'))).document, next.document)
+  assert.equal(next.document.frames[0].children[0].children[1].device.flatStyle, 'screen')
 })
 
 test('file hashes and symlink resources are checked; missing registered bytes prevent packaging', async () => {

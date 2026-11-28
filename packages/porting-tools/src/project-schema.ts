@@ -1,6 +1,7 @@
 import { designDocumentSchemaVersion } from '@crescreendo/design-core/document'
 import { z } from 'zod/v4'
 import { assertProjectPath, FILE_LIMIT } from './project-path.js'
+import { resolveMockupModelId } from './mockup-model.js'
 
 // The portable container consumes the single canonical document schema.
 export const DOCUMENT_CONTRACT = `crescreendo.design.document-${designDocumentSchemaVersion}` as const
@@ -71,8 +72,9 @@ export function assertManifestFiles(manifest: ProjectManifest) {
       fonts.add(key)
     }
     if (resource.kind === 'model') {
-      if (models.has(resource.device)) throw new Error(`duplicate-device-model:${resource.device}`)
-      models.add(resource.device)
+      const modelId = resolveMockupModelId(resource.device)
+      if (models.has(modelId)) throw new Error(`duplicate-device-model:${resource.device}`)
+      models.add(modelId)
     }
   }
   for (const file of manifest.attachments) {

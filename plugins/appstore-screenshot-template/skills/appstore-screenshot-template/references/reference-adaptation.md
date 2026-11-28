@@ -1,13 +1,11 @@
 # Reference adaptation
 
-Instruction version: reference-adaptation-v3.1
-
 Use this guidance for adapting a design to the user's app. Original screenshot
 reconstruction remains a separate task. Read the current document, permissions,
 and workflow state before editing; this guidance grants no additional access.
 
 Read [Observe, represent, and compare](visual-reference-method.md) for the shared
-source observation and rendered comparison procedure used by Create and this skill.
+source observation and rendered comparison procedure.
 
 ## Inputs and intended result
 
@@ -43,10 +41,11 @@ when genuinely necessary app information is missing.
 Match the observed text hierarchy and density. Supporting copy is optional; do
 not add a subtitle to every slide when it weakens the reference composition.
 
-Use the user's confirmed brand colors when available. Otherwise use the reference
-palette as a starting point. Preserve the reference's concrete visual character
-while adapting text and imagery to the user's app. Decorative resemblance alone
-does not compensate for incorrect app content.
+Use the colours the user asks for. Without such a request, start from the reference
+palette; colours seen in the user's app screens are evidence about the app, not an
+instruction to rebrand. Preserve the reference's concrete visual character while
+adapting text and imagery to the user's app. Decorative resemblance alone does not
+compensate for incorrect app content.
 
 ## Editable construction
 
@@ -73,54 +72,23 @@ substitute is fully editable.
 
 ## Render, inspect, and hand off
 
-Keep design choices separate from execution bookkeeping. In Create's staged
-authoring contract, the service assigns candidate identities, versions and
-evidence hashes. Select existing candidate references for scene objects; do not
-confuse a typography candidate with a text object's ID. Select the protagonist
-and any linked zoom parent explicitly. The scene owns its final representation;
-do not duplicate it as a treatment enum in the plan or infer a link from prose.
-
-Preserve fixed copy, user-screen assignments, provenance and access boundaries.
-Typography, device pose and reference mappings may change through explicit edits,
-with their reasons retained. Remeasure changed typography and projection before
-rendering. Never rewrite an input or substitute a different object to make an
-error disappear.
-
-When the service returns contract diagnostics, correct only the named response
-fields and necessary references. Keep valid siblings and earlier decisions.
-A full rewrite is allowed only for the current unparseable stage. Execution
-failures resume the same capture or save; they do not authorize paid regeneration.
-An uncertain provider outcome must stop rather than silently buy another call.
-
-Create reserves at most six text calls including content, with at most two
-technical repairs and two visual corrections inside that same ledger. Normal
-execution uses content, plan, scene and final review. Every new call must leave
-room for remaining mandatory stages and final rendered review. At the last review,
-return keep or cannot-resolve, never an unverified edit. This budget survives
-reconnection; it does not change an external AI provider's own billing limits.
-
-Inspect the complete initial set in the actual editor renderer with its fonts,
-assets, masks, and devices ready. Check both reference-specific visual features
-and the user's actual content. Use observed problems to make focused corrections;
-allow at most two visual correction passes for the same task. Inspect the entire
-final set again after the last correction. Pausing or reopening the browser does
-not reset this budget or create a new task.
+Render the complete set in the open editor with its fonts, assets, masks and devices
+ready. Check both reference-specific visual features and the user's actual content,
+make focused corrections from what you observe, and inspect the entire set again
+after the last correction.
 
 Review the original and current render together. Explain concrete preserved,
 intentionally adapted, and unresolved features. Readability alone is insufficient.
-If the final review still finds a material mismatch, retain the editable draft
-and report it; do not declare the task complete or restart under a new budget.
+If a material mismatch remains, keep the editable draft and report it; ending the
+work is not design approval.
 
-Check a representative instance of each different transformation by replacing
-its image. Preserve document identity and revision checks while saving. A schema
-check or render-ready result is technical evidence, not a design-quality score.
-Do not call the task complete without a render of the latest document. Retain a
-valid draft and the specific failure if assets or rendering fail; do not silently
-switch generation paths. Browser capture requires the project's browser editor;
-wait and resume the same task if it closes.
+Preserve the user's copy, screen assignments, provenance and access boundaries.
+Never rewrite an input or substitute a different object to make an error disappear.
+Check a representative instance of each different transformation by replacing its
+image. A schema check or render-ready result is technical evidence, not a
+design-quality score. Do not call the task complete without a render of the latest
+document. If assets or rendering fail, keep a valid draft and report the specific
+failure.
 
-An adapted user-app result is not an original-reconstruction baseline or an
-automatic official-template contribution. Continue to honor the service's
-current editing, saving, and billing permissions.
-
-The content response contains only the supplied content fields. Project identity, image dimensions, permissions and published-template slots are supplied by the host. For a contract correction, follow the server-provided repair targets and allowed operations; retain unaffected items. Array edits refer to positions in the original failed response, never positions shifted by an earlier edit.
+An adapted result is the user's own work, not the original reconstruction. Continue
+to honor the service's current editing and saving permissions.

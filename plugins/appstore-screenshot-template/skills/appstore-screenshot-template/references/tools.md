@@ -5,11 +5,10 @@ service. Its `protocolVersion` is a wire-contract identifier, not the public plu
 release version; read current capabilities instead of inferring features from that name.
 If tools are unavailable, follow [first-use connection](connection.md) to prepare the
 current host and authenticate. Report any remaining connection blocker before porting.
-Never install an old local-editor release as a fallback.
 
 | Operation | Use |
 | --- | --- |
-| `get_capabilities` | Current document schema URL, app entitlement, draft creation permission |
+| `get_capabilities` | Current document schema URL, authentication, and what this connection may create or edit |
 | `search_assets` | Available font, model and decoration descriptors |
 | `prepare_upload`, `finalize_upload` | Scoped transfer of exact local resource bytes, then validation |
 | `create_draft` | `requestId`, `title`, `source`, `document`, upload IDs in `resources`, ordered resource IDs in `screenshots` |
@@ -18,16 +17,15 @@ Never install an old local-editor release as a fallback.
 | `create_locale` | A language variant of the same document; no hosted model call |
 | `render_project` | Request capture of the saved revision in the open editor; returns a job ID and editor URL |
 | `get_render_result`, `cancel_render` | Observe every frame or cancel an unfinished job |
-| `complete_reconstruction` | Fix the completed reconstruction baseline once with document ID, stable request ID and base revision/hash |
+| `complete_reconstruction` | Record the finished reconstruction once with document ID, stable request ID and base revision/hash |
 | `list_projects` | Saved projects permitted to the connection; no unsaved-draft inventory |
-| `search_templates` | Published templates Crescreendo AI can adapt, with slide count and `estimatedCredits`; free |
-| `start_adaptation` | **Paid.** `requestId`, `templateVersionId`, `app`, upload IDs in `screens`, user-approved `maxCredits`; returns the project ID and editor URL |
-| `get_adaptation` | Phase of a Crescreendo AI adaptation (`waiting_for_editor`, `awaiting_approval`, `generating`, `finishing`, `failed`, `ready`) and the next step; free |
+
+The connected server may list further tools. Read each one's own description before
+using it; this table covers the reconstruction and editing flow.
 
 `source` contains the App Store `appId`, `url`, optional `storefront`, ordered image
 resource IDs in `captures`, and an optional `repositoryHint` (`owner/repo`). The hint
-only prefills the user's save choice. Missing evidence does not prevent personal saving,
-but disqualifies contribution. Do not invent captures, hashes or completed visual checks.
+only prefills the user's save choice. Do not invent captures, hashes or completed visual checks.
 
 Uploads transfer binary bytes directly using the returned, limited authorization.
 Do not put large base64 files in the conversation or provide a server with a local path.
@@ -95,19 +93,17 @@ node packages/porting-tools/dist/public-cli.js --help
 ```
 
 Use that CLI's resolved absolute path for commands from the project directory. These
-source packages are not npm registry releases. The build installs no editor or Chromium.
+source packages are not npm registry releases, and the build installs no editor.
 Image generation/restoration uses the host's image tools.
 
 ## Guest and account access
 
 `get_capabilities.authentication` is `guest` or `account`. A guest response includes the
-temporary editor URL, document creation permission, free external-AI editing access and
-`adaptation.requiresLogin` / `credits.requiresLogin`. It never includes a credit balance.
-The guest can attach one document; document reads, revisions, uploads, history and renders
-remain limited to that work. Login transfers its identity without broadening this grant.
+temporary editor URL and document creation permission. The guest can attach one document;
+document reads, revisions, uploads, history and renders remain limited to that work.
+Login transfers its identity without broadening this grant.
 
-`get_project.aiAccess` reports current actions and revision. External AI editing is free;
-`complete_reconstruction` freezes contribution evidence, not a paid editing phase.
-`login_required` means choose Save to project or Crescreendo AI in the editor.
-`guest_session_expired` means this work can no longer be accessed. On a rate limit, respect
+`get_project.aiAccess` reports current actions and revision. `login_required` means the
+user must sign in from the editor, for example to save. `guest_session_expired` means
+this work can no longer be accessed. On a rate limit, respect
 `Retry-After`; polling and token refresh do not extend a session's lifetime.

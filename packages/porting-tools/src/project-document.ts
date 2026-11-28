@@ -1,3 +1,4 @@
+import { resolveMockupModelId } from './mockup-model.js'
 import { designDocumentSchema, documentTextStyles, type DesignDocument, type DesignLayer, type DesignPaint, type TextLayer } from '@crescreendo/design-core/document'
 import type { ProjectManifest } from './project-schema.js'
 
@@ -71,8 +72,8 @@ export function inspectProjectDocument(document: DesignDocument, project: Projec
         if (layer.screenBinding.assetRef) imageRef(layer.screenBinding.assetRef, `${at}.screenBinding.assetRef`)
         const input = layer.screenBinding.appImageIndex
         if (input != null && !project.screenshots[input]) issue('missing-screenshot', `${at}.screenBinding.appImageIndex`, String(input))
-        if (layer.device.frameStyle === 'mockup' && !project.resources.some(resource => resource.kind === 'model' && resource.device === layer.device.type)) {
-          issue('missing-model', `${at}.device`, `No local GLB for ${layer.device.type}`)
+        if ((layer.device.frameStyle === 'mockup' || layer.device.flatStyle !== undefined) && !project.resources.some(resource => resource.kind === 'model' && resolveMockupModelId(resource.device) === resolveMockupModelId(layer.device))) {
+          issue('missing-model', `${at}.device`, `No local GLB for ${resolveMockupModelId(layer.device)}`)
         }
       }
       if (layer.type === 'TEXT') {

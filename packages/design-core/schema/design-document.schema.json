@@ -56,6 +56,13 @@
               "$ref": "#/$defs/Paint"
             }
           },
+          "effects": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/NoiseEffect"
+            }
+          },
           "children": {
             "default": [],
             "type": "array",
@@ -99,7 +106,8 @@
               "texture",
               "uploaded",
               "reference",
-              "unknown"
+              "unknown",
+              "mask"
             ]
           },
           "url": {
@@ -187,7 +195,10 @@
                         "minimum": 0,
                         "maximum": 1
                       }
-                    ]
+                    ],
+                    "items": false,
+                    "minItems": 3,
+                    "maxItems": 3
                   },
                   "hex": {
                     "type": "string",
@@ -399,13 +410,9 @@
                             "type": "string"
                           },
                           "fontWeight": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "number"
-                              }
+                            "type": [
+                              "string",
+                              "number"
                             ]
                           },
                           "fontSize": {
@@ -413,23 +420,15 @@
                             "exclusiveMinimum": 0
                           },
                           "lineHeight": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "number"
-                              }
+                            "type": [
+                              "string",
+                              "number"
                             ]
                           },
                           "letterSpacing": {
-                            "anyOf": [
-                              {
-                                "type": "string"
-                              },
-                              {
-                                "type": "number"
-                              }
+                            "type": [
+                              "string",
+                              "number"
                             ]
                           },
                           "fontStyle": {
@@ -438,6 +437,18 @@
                               "normal",
                               "italic"
                             ]
+                          },
+                          "fontFeatures": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9]{4}$"
+                            },
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 65535
+                            }
                           }
                         },
                         "required": [
@@ -899,16 +910,47 @@
                   "required": [
                     "tilt"
                   ]
+                },
+                "properties": {
+                  "presentation": {
+                    "not": {
+                      "required": [
+                        "projection",
+                        "perspectiveQuad"
+                      ]
+                    }
+                  }
                 }
               }
             }
           ]
         }
+      ]
+    },
+    "NoiseEffect": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "NOISE"
+        },
+        "strength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "visible": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "strength",
+        "visible"
       ],
-      "id": "Paint"
+      "additionalProperties": false
     },
     "DesignLayer": {
-      "id": "DesignLayer",
       "oneOf": [
         {
           "type": "object",
@@ -1031,13 +1073,9 @@
                   "type": "string"
                 },
                 "fontWeight": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "number"
-                    }
+                  "type": [
+                    "string",
+                    "number"
                   ]
                 },
                 "fontSize": {
@@ -1045,23 +1083,15 @@
                   "exclusiveMinimum": 0
                 },
                 "lineHeight": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "number"
-                    }
+                  "type": [
+                    "string",
+                    "number"
                   ]
                 },
                 "letterSpacing": {
-                  "anyOf": [
-                    {
-                      "type": "string"
-                    },
-                    {
-                      "type": "number"
-                    }
+                  "type": [
+                    "string",
+                    "number"
                   ]
                 },
                 "fontStyle": {
@@ -1070,6 +1100,18 @@
                     "normal",
                     "italic"
                   ]
+                },
+                "fontFeatures": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9]{4}$"
+                  },
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 65535
+                  }
                 }
               },
               "additionalProperties": false
@@ -1101,13 +1143,9 @@
                         "type": "string"
                       },
                       "fontWeight": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "number"
-                          }
+                        "type": [
+                          "string",
+                          "number"
                         ]
                       },
                       "fontStyle": {
@@ -1117,28 +1155,32 @@
                           "italic"
                         ]
                       },
+                      "fontFeatures": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9]{4}$"
+                        },
+                        "additionalProperties": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 65535
+                        }
+                      },
                       "fontSize": {
                         "type": "number",
                         "exclusiveMinimum": 0
                       },
                       "lineHeight": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "number"
-                          }
+                        "type": [
+                          "string",
+                          "number"
                         ]
                       },
                       "letterSpacing": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "number"
-                          }
+                        "type": [
+                          "string",
+                          "number"
                         ]
                       },
                       "textAlign": {
@@ -1168,6 +1210,9 @@
                     },
                     "additionalProperties": false
                   },
+                  "baselineShift": {
+                    "type": "number"
+                  },
                   "fills": {
                     "maxItems": 1,
                     "type": "array",
@@ -1182,6 +1227,63 @@
                 ],
                 "additionalProperties": false
               }
+            },
+            "textPath": {
+              "type": "object",
+              "properties": {
+                "pathData": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100000,
+                  "pattern": "^[Mm][\\d\\s.,+eE\\-MmZzLlHhVvCcSsQqTtAa]+$"
+                },
+                "viewBox": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "width": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "height": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y",
+                    "width",
+                    "height"
+                  ],
+                  "additionalProperties": false
+                },
+                "startOffset": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "textAnchor": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "middle",
+                    "end"
+                  ]
+                }
+              },
+              "required": [
+                "pathData",
+                "viewBox",
+                "startOffset",
+                "textAnchor"
+              ],
+              "additionalProperties": false
             },
             "style": {
               "default": {},
@@ -1222,7 +1324,7 @@
               "maxItems": 16,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/Effect"
+                "$ref": "#/$defs/LayerEffect"
               }
             }
           },
@@ -1459,6 +1561,85 @@
                         "d"
                       ],
                       "additionalProperties": false
+                    },
+                    "projectionStatus": {
+                      "type": "string",
+                      "enum": [
+                        "loading",
+                        "error"
+                      ]
+                    },
+                    "perspectiveQuad": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "y": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "y": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "y": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "x": {
+                              "type": "number"
+                            },
+                            "y": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "x",
+                            "y"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 4,
+                      "maxItems": 4
                     }
                   },
                   "required": [
@@ -1528,7 +1709,7 @@
               "maxItems": 16,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/Effect"
+                "$ref": "#/$defs/LayerEffect"
               }
             }
           },
@@ -1571,6 +1752,16 @@
                   "required": [
                     "tilt"
                   ]
+                },
+                "properties": {
+                  "presentation": {
+                    "not": {
+                      "required": [
+                        "projection",
+                        "perspectiveQuad"
+                      ]
+                    }
+                  }
                 }
               }
             }
@@ -1890,7 +2081,7 @@
               "maxItems": 16,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/Effect"
+                "$ref": "#/$defs/LayerEffect"
               }
             }
           },
@@ -2013,6 +2204,63 @@
               "type": "string",
               "const": "MOCKUP"
             },
+            "camera": {
+              "type": "object",
+              "properties": {
+                "verticalFovDegrees": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 60
+                }
+              },
+              "required": [
+                "verticalFovDegrees"
+              ],
+              "additionalProperties": false
+            },
+            "groundShadow": {
+              "type": "object",
+              "properties": {
+                "planeTiltDegrees": {
+                  "type": "number",
+                  "minimum": 15,
+                  "maximum": 75
+                },
+                "directionDegrees": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                "length": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "softness": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.08
+                },
+                "opacity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "color": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              },
+              "required": [
+                "planeTiltDegrees",
+                "directionDegrees",
+                "length",
+                "softness",
+                "opacity",
+                "color"
+              ],
+              "additionalProperties": false
+            },
             "device": {
               "default": {
                 "type": "iphone-17",
@@ -2032,9 +2280,43 @@
                     "flat"
                   ]
                 },
+                "orientation": {
+                  "type": "string",
+                  "enum": [
+                    "portrait",
+                    "landscape"
+                  ]
+                },
+                "flatStyle": {
+                  "type": "string",
+                  "enum": [
+                    "hardware",
+                    "screen"
+                  ]
+                },
                 "colorway": {
                   "type": "string",
                   "maxLength": 40
+                },
+                "appearance": {
+                  "type": "string",
+                  "enum": [
+                    "clay",
+                    "polished-steel",
+                    "screen"
+                  ]
+                },
+                "bezelColor": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "cutout": {
+                  "type": "string",
+                  "enum": [
+                    "island",
+                    "notch",
+                    "none"
+                  ]
                 }
               },
               "required": [
@@ -2069,6 +2351,17 @@
             "screenFraming": {
               "type": "object",
               "properties": {
+                "fit": {
+                  "type": "string",
+                  "enum": [
+                    "cover",
+                    "contain"
+                  ]
+                },
+                "userConfirmed": {
+                  "type": "boolean",
+                  "const": true
+                },
                 "focusX": {
                   "default": 50,
                   "type": "number",
@@ -2145,12 +2438,93 @@
                   "type": "number",
                   "minimum": 0
                 },
+                "cornerCurve": {
+                  "type": "string",
+                  "enum": [
+                    "circular",
+                    "continuous"
+                  ]
+                },
                 "bezelWidth": {
                   "type": "number",
                   "minimum": 0
                 },
                 "bezelColor": {
                   "type": "string"
+                },
+                "bezelFills": {
+                  "maxItems": 8,
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Paint",
+                    "not": {
+                      "required": [
+                        "type"
+                      ],
+                      "properties": {
+                        "type": {
+                          "const": "IMAGE"
+                        }
+                      }
+                    }
+                  }
+                },
+                "bezelEffects": {
+                  "maxItems": 16,
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "INNER_SHADOW"
+                          },
+                          "offset": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "number"
+                              },
+                              "y": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "radius": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "spread": {
+                            "default": 0,
+                            "type": "number"
+                          },
+                          "color": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "offset",
+                          "radius",
+                          "spread",
+                          "color"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "$ref": "#/$defs/BackgroundBlurEffect"
+                      }
+                    ]
+                  }
                 }
               },
               "additionalProperties": false
@@ -2186,7 +2560,7 @@
               "maxItems": 16,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/Effect"
+                "$ref": "#/$defs/LayerEffect"
               }
             }
           },
@@ -2205,7 +2579,129 @@
             "shadow",
             "effects"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "camera"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "device": {
+                    "properties": {
+                      "frameStyle": {
+                        "const": "mockup"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "device": {
+                    "required": [
+                      "flatStyle"
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "device": {
+                    "properties": {
+                      "frameStyle": {
+                        "const": "flat"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "groundShadow"
+                    ]
+                  },
+                  {
+                    "properties": {
+                      "device": {
+                        "required": [
+                          "orientation"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "properties": {
+                  "device": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "frameStyle": {
+                            "const": "mockup"
+                          }
+                        }
+                      },
+                      {
+                        "required": [
+                          "flatStyle"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "device": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "appearance"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "bezelColor"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "device": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "frameStyle": {
+                            "const": "mockup"
+                          }
+                        }
+                      },
+                      {
+                        "required": [
+                          "flatStyle"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
         },
         {
           "type": "object",
@@ -2319,6 +2815,148 @@
               "items": {
                 "$ref": "#/$defs/DesignLayer"
               }
+            },
+            "deviceScene": {
+              "type": "object",
+              "properties": {
+                "schemaVersion": {
+                  "type": "number",
+                  "const": 1
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "hand",
+                    "scene"
+                  ]
+                },
+                "width": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "height": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "back": {
+                  "type": "object",
+                  "properties": {
+                    "assetRef": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "assetRef",
+                    "sha256"
+                  ],
+                  "additionalProperties": false
+                },
+                "front": {
+                  "type": "object",
+                  "properties": {
+                    "assetRef": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "assetRef",
+                    "sha256"
+                  ],
+                  "additionalProperties": false
+                },
+                "device": {
+                  "type": "object",
+                  "properties": {
+                    "frame": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        },
+                        "width": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        },
+                        "height": {
+                          "type": "number",
+                          "exclusiveMinimum": 0
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y",
+                        "width",
+                        "height"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "rotation": {
+                      "type": "number"
+                    },
+                    "rotationX": {
+                      "type": "number"
+                    },
+                    "rotationY": {
+                      "type": "number"
+                    },
+                    "type": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "orientation": {
+                      "type": "string",
+                      "enum": [
+                        "portrait",
+                        "landscape"
+                      ]
+                    },
+                    "cutout": {
+                      "type": "string",
+                      "enum": [
+                        "island",
+                        "notch",
+                        "none"
+                      ]
+                    },
+                    "verticalFovDegrees": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 60
+                    }
+                  },
+                  "required": [
+                    "frame",
+                    "rotation",
+                    "rotationX",
+                    "rotationY",
+                    "type"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "schemaVersion",
+                "kind",
+                "width",
+                "height",
+                "back",
+                "front",
+                "device"
+              ],
+              "additionalProperties": false
             }
           },
           "required": [
@@ -2588,8 +3226,7 @@
           ]
         }
       },
-      "additionalProperties": false,
-      "id": "LayerExtensions"
+      "additionalProperties": false
     },
     "TypeStyle": {
       "type": "object",
@@ -2598,13 +3235,9 @@
           "type": "string"
         },
         "fontWeight": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "number"
-            }
+          "type": [
+            "string",
+            "number"
           ]
         },
         "fontStyle": {
@@ -2614,28 +3247,32 @@
             "italic"
           ]
         },
+        "fontFeatures": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9]{4}$"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          }
+        },
         "fontSize": {
           "type": "number",
           "exclusiveMinimum": 0
         },
         "lineHeight": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "number"
-            }
+          "type": [
+            "string",
+            "number"
           ]
         },
         "letterSpacing": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "number"
-            }
+          "type": [
+            "string",
+            "number"
           ]
         },
         "textAlign": {
@@ -2663,103 +3300,126 @@
           ]
         }
       },
-      "additionalProperties": false,
-      "id": "TypeStyle"
+      "additionalProperties": false
+    },
+    "LayerEffect": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/DropShadowEffect"
+        },
+        {
+          "$ref": "#/$defs/LayerBlurEffect"
+        },
+        {
+          "$ref": "#/$defs/BackgroundBlurEffect"
+        }
+      ]
+    },
+    "DropShadowEffect": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "DROP_SHADOW"
+        },
+        "offset": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "additionalProperties": false
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        },
+        "spread": {
+          "default": 0,
+          "type": "number"
+        },
+        "color": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "render": {
+          "type": "string",
+          "enum": [
+            "box",
+            "ink"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "offset",
+        "radius",
+        "spread",
+        "color",
+        "render"
+      ],
+      "additionalProperties": false
+    },
+    "LayerBlurEffect": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "LAYER_BLUR"
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "radius"
+      ],
+      "additionalProperties": false
+    },
+    "BackgroundBlurEffect": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "BACKGROUND_BLUR"
+        },
+        "radius": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "radius"
+      ],
+      "additionalProperties": false
     },
     "Effect": {
       "oneOf": [
         {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "const": "DROP_SHADOW"
-            },
-            "offset": {
-              "type": "object",
-              "properties": {
-                "x": {
-                  "type": "number"
-                },
-                "y": {
-                  "type": "number"
-                }
-              },
-              "required": [
-                "x",
-                "y"
-              ],
-              "additionalProperties": false
-            },
-            "radius": {
-              "type": "number",
-              "minimum": 0
-            },
-            "spread": {
-              "default": 0,
-              "type": "number"
-            },
-            "color": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            },
-            "render": {
-              "type": "string",
-              "enum": [
-                "box",
-                "ink"
-              ]
-            }
-          },
-          "required": [
-            "type",
-            "offset",
-            "radius",
-            "spread",
-            "color",
-            "render"
-          ],
-          "additionalProperties": false
+          "$ref": "#/$defs/DropShadowEffect"
         },
         {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "const": "LAYER_BLUR"
-            },
-            "radius": {
-              "type": "number",
-              "minimum": 0
-            }
-          },
-          "required": [
-            "type",
-            "radius"
-          ],
-          "additionalProperties": false
+          "$ref": "#/$defs/LayerBlurEffect"
         },
         {
-          "type": "object",
-          "properties": {
-            "type": {
-              "type": "string",
-              "const": "BACKGROUND_BLUR"
-            },
-            "radius": {
-              "type": "number",
-              "minimum": 0
-            }
-          },
-          "required": [
-            "type",
-            "radius"
-          ],
-          "additionalProperties": false
+          "$ref": "#/$defs/BackgroundBlurEffect"
+        },
+        {
+          "$ref": "#/$defs/NoiseEffect"
         }
-      ],
-      "id": "Effect"
+      ]
     }
   },
   "$id": "https://crescreendo.com/schema/design-document.schema.json",

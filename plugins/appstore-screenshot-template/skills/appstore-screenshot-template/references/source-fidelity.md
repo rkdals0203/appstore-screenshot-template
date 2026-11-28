@@ -19,6 +19,9 @@ distinct treatments; an inventory entry for every repeated object is unnecessary
 | --- | --- |
 | A matching original or reusable asset | Verify its actual appearance, then reuse its geometry or file. A familiar name or same meaning is insufficient. |
 | Clear geometric or flat-colour artwork | Fit measured native primitives or paths when they represent the shape accurately; trace visible raster contours when that better preserves it. |
+| Colour fields, gradients, light and lines | Native fills (solid, linear or radial gradient), strokes and vector paths, so their colours remain editable. A picture of a gradient or line locks its colour. |
+| A single-colour pattern or texture too intricate for paths | A `mask` asset can hold the pattern's shape and transparency while the vector layer that draws it supplies the colour through its own paint. Keep multi-colour or photographic texture as an image. |
+| Fine grain or noise over a surface | The schema's noise effect on that shape or the slide background, rather than grain baked into a picture. |
 | Editable typography | Use real font files and compare glyphs and layout. Font identification and text-box fitting are separate; neither proves the other. |
 | Photos, app UI or complex image content | Keep image content as an asset; use [extraction and reconstruction](images.md) where needed. |
 | Content inside a device or transformed card | Separate content from pose, hardware and clipping using [image planes](image-planes.md). A baked image can resemble the source without satisfying replacement behavior. |
@@ -47,6 +50,20 @@ Before repeating a shared construction, compare a representative render so an in
 assumption is not multiplied. Different shapes are different treatments even when they
 share a role, layer type, viewBox or authoring helper. A verified device pose or one
 decoration does not validate unrelated artwork elsewhere in the set.
+
+## Device features
+
+Describe the visible device, not a guessed model generation. Measure the features that
+change its appearance, such as the top contour against the screen width (a detached
+pill, an attached notch or an uninterrupted screen), body colour, frame style and tilt,
+and set them through the device fields the connected schema offers. Record the source
+crop and measurements; a hidden or ambiguous feature remains uncertain. Do not infer it
+from a model name.
+
+Set each feature explicitly rather than relying on defaults. A `search_assets` device entry
+names the model file its features need in `requires`; use exactly that file, because a
+fallback model changes the source appearance. Compare actual exports, including tilt and
+body colour.
 
 ## Compare and correct
 

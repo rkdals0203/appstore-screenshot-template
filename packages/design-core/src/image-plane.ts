@@ -14,8 +14,17 @@ export function imagePlaneLinearTransform(layer: Pick<ImageLayer, 'rotation' | '
   return multiplyDesignTransforms(rotateDesignTransform(layer.rotation), tilt)
 }
 
-export function hasImageTilt(layer: { type: string; tilt?: ImageLayer['tilt'] }): boolean {
-  return layer.type === 'IMAGE' && !!layer.tilt && (layer.tilt.rotationX !== 0 || layer.tilt.rotationY !== 0)
+/**
+ * A layer painted as one flat plane whose X/Y tilt is an orthographic pose of that plane: an image, or a device
+ * drawn flat. A 3D mockup projects its own model instead, so its tilt is not a plane pose.
+ */
+export function hasPlaneTilt(layer: {
+  type: string
+  tilt?: ImageLayer['tilt']
+  device?: { frameStyle?: string }
+}): boolean {
+  const plane = layer.type === 'IMAGE' || (layer.type === 'MOCKUP' && layer.device?.frameStyle === 'flat')
+  return plane && !!layer.tilt && (layer.tilt.rotationX !== 0 || layer.tilt.rotationY !== 0)
 }
 
 export function resolveImagePlane(layer: Pick<ImageLayer, 'frame' | 'rotation' | 'tilt'>) {

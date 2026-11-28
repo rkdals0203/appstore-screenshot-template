@@ -9,7 +9,7 @@ One example runs through the README: X's App Store screenshots, their editable r
 | Your app | Four complete PNG exports from the nine-frame Crescreendo adaptation. |
 | Save and reopen | Save to an existing app, return to Projects, and reopen the same saved document. |
 
-Capture in the Development cloud environment. This is not evidence that the public Cloud release is available; see the [release checklist](release-checklist.md).
+Capture in the Development cloud environment. Release verification is recorded separately in the [release checklist](release-checklist.md).
 
 The Crescreendo mobile screens inside the mockups are authored concept artwork, not a shipped mobile app. The surrounding editor controls and interactions must come from real captures. X is an independent reference, not a sponsor or an endorsement.
 

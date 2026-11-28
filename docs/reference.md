@@ -21,7 +21,7 @@ The uploader checks content SHA-256, size, destination origin and upload path. I
 
 ## Cloud editing
 
-Use the connected MCP tool schemas as the live contract. `create_draft` returns an editor URL and revision. `apply_project_revision` requires the current revision/hash and an idempotent request ID. `complete_reconstruction` fixes the source reconstruction baseline once. Only the user-facing Save to project flow promotes it to an app.
+Use the connected MCP tool schemas as the live contract. `create_draft` returns an editor URL and revision. `apply_project_revision` requires the current revision/hash and an idempotent request ID. `complete_reconstruction` records the finished reconstruction once. Only the user-facing Save to project flow promotes it to an app.
 
 `render_project` captures in the open editor tab with the work's guest session or account session. Account sign-in is not required for guest rendering. Keep the requested document and language open. It and `get_render_result` identify the exact rendered revision and every frame. Pixel comparisons diagnose differences, not aesthetic quality.
 

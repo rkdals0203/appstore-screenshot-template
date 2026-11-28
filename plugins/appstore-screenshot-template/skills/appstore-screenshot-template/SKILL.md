@@ -7,8 +7,8 @@ description: Reconstruct an App Store screenshot set as an editable document, pr
 # App Store Screenshot Template
 
 The skill reconstructs editable documents with the user's AI and opens them in the
-Crescreendo cloud editor. The AI does not confirm reconstruction, choose a permanent app, or submit contribution
-consent. Image work uses the host's actual image tools.
+Crescreendo cloud editor. The AI does not save the work to an app or approve anything
+on the user's behalf. Image work uses the host's actual image tools.
 
 ## Connect before reconstructing
 
@@ -33,59 +33,58 @@ yourself before asking the user to configure a server manually:
    reconstruction without a working connection.
 
 Skill installation copies instructions; it does not run a post-install hook. This
-first-use setup supplies the missing connection. Do not invent an endpoint, install
-a local editor, download Chromium, or recover a retired release. Respect host approval
-prompts and preserve unrelated settings. If connection is still unavailable, report
-the specific blocker.
+first-use setup supplies the missing connection. Do not invent an endpoint or install
+anything beyond this setup. Respect host approval prompts and preserve unrelated
+settings. If connection is still unavailable, report the specific blocker.
 
 Start from the supplied App Store URL or screenshots. Keep original source records and
 working assets in a named workspace directory. These local working files are not a saved
-Crescreendo project. A user who already has their free app can still reconstruct a new
-draft; do not request an upgrade before porting.
+Crescreendo project.
+
+## Cost and approval
+
+The host bills its own AI and image-tool usage. Anything on Crescreendo that needs
+sign-in, a subscription or credits follows the server's own tool descriptions and
+responses: relay them, and never spend, subscribe or approve on the user's behalf.
 
 ## Create, open and compare a draft
 
 Upload files using `prepare_upload` and the scoped binary transfer instructions, then
 `finalize_upload`. Use `create_draft` with the canonical document, verified resources,
-ordered source capture IDs and App Store source. This creates no app and consumes no app
-slot. A guest connection can create one document in its temporary workspace; retry
-that document rather than creating another. Read [cloud operations](references/tools.md) for request and retry semantics.
+ordered source capture IDs and App Store source. This creates no app. A guest connection
+holds one document in its temporary workspace; retry that document rather than creating
+another. Read [cloud operations](references/tools.md) for request and retry semantics.
 
 Open the returned editor URL yourself before rendering, using the host's browser tool or
 local desktop URL opener. Reuse the draft's tab when available; otherwise open one, even
 if the browser is not already running. Only ask the user to open the link when the host
 cannot do so. Follow [editor opening](references/tools.md#open-the-editor) and keep that tab
-visible on the requested document and language. `render_project` asks that editor to capture
-the saved revision; Vercel does not run a headless browser. Poll `get_render_result`, inspect the actual
+visible on the requested document and language. `render_project` asks that editor tab to
+capture the saved revision; no server browser renders it. Poll `get_render_result`, inspect the actual
 images and revise the same document through `apply_project_revision`. Preserve source
 order and distinguish technical validity from visual fidelity. When reconstruction work
-ends, call `complete_reconstruction` at the current base revision. This freezes a content
-baseline once; it is not a design approval and cannot be reset after adaptation.
+ends, call `complete_reconstruction` at the current base revision. It records the finished
+reconstruction once; it is not a design approval and cannot be reset later.
 
-The user can edit and export
-without first saving to an app. The editor's **Save to project** action is the user's
-choice: an existing app, an App Store search result, or a new manually named app.
-Saving first asks a guest to sign in, then transfers the same document to that account.
-Multiple documents can belong to one app. A second app requires Pro. Using the user’s
-own AI to adapt or edit the document remains free.
-Do not submit this save or contribution consent on the user's behalf merely because
-porting was requested. There is no draft list or abandoned-work recovery workflow.
+The user can edit and export without first saving to an app. The editor's **Save to
+project** action is the user's choice: an existing app, an App Store search result, or a
+new manually named app. Saving first asks a guest to sign in, then transfers the same
+document to that account. Do not save on the user's behalf merely because porting was
+requested. There is no draft list or abandoned-work recovery workflow.
 
 For follow-up AI edits, retain the document ID and read the latest revision. Promotion
 to a saved project preserves that identity and does not expand the AI connection's access
 to the destination app's other documents. See [live editing](references/live-edit.md).
 
-## Your AI and account access
+## Guest and account access
 
 Read `get_capabilities` at the start and `get_project` before follow-up work. When
 `authentication` is `guest`, retain the returned temporary `editorUrl` and reuse the
 browser that approved the connection. A URL alone grants no access in another browser.
 Original reconstruction, adaptation with the user's AI, further edits and language
-variants do not require Pro or account login. Do not ask for **Confirm reconstruction**
-as a payment step. `complete_reconstruction` only freezes contribution evidence.
+variants work in a guest connection.
 
-Sign-in is required for **Save to project** and Crescreendo's own paid AI. On
-`login_required`, direct the user to that action in the existing editor. A
+On `login_required`, direct the user to sign in from the existing editor. A
 `guest_session_expired` response is different: stop using that session, preserve local
 source work and explain that a new connection is needed. Do not create a replacement
 account, silently overwrite an existing project or retry an uncertain edit with a new ID.
@@ -95,37 +94,6 @@ report the server's actual state rather than claiming guest access is active.
 After sign-in, reread the same document and its revision. The original guest connection
 still only controls this document; account ownership does not grant access to other apps
 or permission to create another project. Follow [live editing](references/live-edit.md).
-The host's own AI and image-tool usage is billed by that host.
-
-## Crescreendo AI adaptation (paid, credits)
-
-When the user wants a finished set for their own app, offer Crescreendo AI as one option
-next to doing the work yourself. It adapts one of Crescreendo's published templates to
-the user's app and spends the user's Crescreendo AI credits. Pro includes monthly credits;
-real accounts start with a one-time trial. Guest connections create neither accounts
-nor trial credits. This tool does not edit an arbitrary reconstructed document.
-
-- Check `get_capabilities.adaptation.available` and `credits`. If adaptation is not
-  available, do not offer it. If `requiresLogin` is true, direct the user to **Crescreendo
-  AI** in the existing editor before credit lookup, preparation or model requests.
-- After login, reread capabilities. If this document-only connection lacks new-project
-  permission, use the account's connection approval to explicitly grant it, or continue
-  in the Create screen. Do not expand the guest grant or automatically retry a paid task.
-- Find a template with `search_templates`. Show the name, slide count and
-  `estimatedCredits`, and let the user choose.
-- Ask the user to approve the estimated credits. Pass exactly that limit as `maxCredits`;
-  never raise it on your own.
-- Upload the user's real app screenshots with `prepare_upload`/`finalize_upload` and pass
-  their upload IDs as `screens`. Each upload can start one project.
-- Call `start_adaptation` with a stable `requestId`. Retrying with the same `requestId`
-  returns the same project and never starts a second adaptation.
-- Ask the user to open the returned `editorUrl`. Crescreendo AI analyzes the app and
-  proposes a direction there; only the user approves it, in the editor. Never approve it
-  for them or drive the browser to do so.
-- Poll `get_adaptation` and relay its `next` guidance. When the phase is `ready`, read the
-  project with `get_project` and review it with `render_project`.
-- On `insufficient_ai_credits` or `app_limit_reached`, stop and show `upgradeUrl`. On
-  `credit_limit_exceeded`, ask before retrying with a new limit.
 
 ## Establish the source
 
@@ -151,10 +119,11 @@ Record the choice and meaningful remaining differences in the project's existing
 ## Reconstruct the design
 
 Use the available canonical document schema and its matching Crescreendo editor. Keep
-titles and captions as editable text, shapes and decorations as supported editable
-objects, and app UI/photo content as image assets. Keep device screens independently
-replaceable. Observe the whole set: relationships spanning frames, different treatments,
-font weight, line breaks, colour, clipping, perspective and shadows matter.
+titles and captions as editable text; backgrounds, gradients, lines, shapes and
+decorations as supported editable objects, so their colours stay editable; and app
+UI/photo content as image assets. Keep device screens independently replaceable.
+Observe the whole set: relationships spanning frames, different treatments, font weight,
+line breaks, colour, clipping, perspective and shadows matter.
 
 For both direct authoring and reused assets, read [source fidelity](references/source-fidelity.md)
 before choosing the reconstruction method. Recognizing an object's meaning does not
@@ -196,7 +165,7 @@ schema validity, render success and human approval. Preserve failed outputs and 
 changes rather than adjusting the reference to match them.
 
 Check edits to title, device image and background, then reopen the draft and export.
-Restore test edits to the reconstruction before freezing its baseline; the user decides
+Restore test edits to the reconstruction before recording it as complete; the user decides
 whether to save it to an app.
 Replace each distinct structural treatment with an obviously different test image:
 front-facing and tilted devices, independent cards and cross-frame content. Verify that
@@ -209,6 +178,6 @@ and name the pending capability; do not deliver a flattened surrogate as an edit
 Report actual model calls separately from deterministic checks. Avoid paid validation
 when local comparison answers the question and follow the user's call/cost constraints.
 
-Keep sources and drafts private. Upload only the project assets required for this flow;
-public template contribution is a separate unchecked consent in the browser. The user chooses the original
-set to reconstruct; collecting it does not grant redistribution rights.
+Keep sources and drafts private. Upload only the project assets required for this flow.
+The user chooses the original set to reconstruct; collecting it does not grant
+redistribution rights.

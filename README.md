@@ -91,7 +91,7 @@ Update the headlines and colors while keeping the design editable.
 
 Reconstruction, adaptation with your own AI, manual editing and PNG export are free.
 
-Use **Save to project** to sign in and choose an existing app, find your app on the App Store, or add it manually. The same document continues after sign-in. Saving is your choice; your AI does not submit contribution consent. Free supports one app with multiple project documents. A second app requires Pro. PNG export has no watermark.
+Use **Save to project** to sign in and choose an existing app, find your app on the App Store, or add it manually. The same document continues after sign-in. Saving is your choice; your AI never saves for you. PNG export has no watermark.
 
 ## Replace the screen. Keep the composition.
 
@@ -127,7 +127,7 @@ Reconstruct the reference first, then adapt it with your own AI or edit it direc
 
 Use an AI agent that can inspect images, access MCP, run tools, and read local files. Image reconstruction additionally needs an image tool connected to that agent. Codex and Claude Code are the supported setup targets. The standalone installer requires Node.js 22.20+; the bundled helper and local source tools support Node.js 20.19+. See [tested versions and release limits](docs/setup.md).
 
-Your AI agent and image tools use your existing provider's limits and billing. The only Crescreendo MCP tool that runs Crescreendo's own AI is the optional `start_adaptation`, which adapts a published Crescreendo template to your app and spends your Crescreendo AI credits after you approve the estimate; every other tool does not call paid generation models. New accounts get a one-time credit trial. Editing and watermark-free PNG export are available on Free. Guest workspaces do not create accounts or issue trial credits. See [Crescreendo](https://crescreendo.com) for current subscription availability and pricing.
+Your AI agent and image tools use your existing provider's limits and billing. On Crescreendo, reconstruction, editing and watermark-free PNG export are free, with or without an account. The MCP tools this skill uses do not call paid generation models.
 
 Working source files stay on your computer. Required document assets are uploaded to Crescreendo, and your AI provider may process your inputs. Cloud editing and rendering require a connection.
 
@@ -139,13 +139,13 @@ Working source files stay on your computer. Required document assets are uploade
 
 **Is the editor open source?** This repository contains the MIT-licensed skill, document core and source/transfer tools. The hosted editor, renderer, authentication and billing are separate private software. No editor build is distributed here.
 
-**Plugin or skill?** Both use the same reconstruction instructions. The plugin also bundles the remote MCP configuration. The standalone skill prepares that connection on first use. Both require your approval to connect the AI. Account sign-in is needed only for saving to an app or using Crescreendo AI.
+**Plugin or skill?** Both use the same reconstruction instructions. The plugin also bundles the remote MCP configuration. The standalone skill prepares that connection on first use. Both require your approval to connect the AI. Account sign-in is needed only for saving to an app.
 
 **Must I sign in or save before exporting?** No. Approve the AI connection, then edit and export in the same browser. **Save to project** keeps it under your app. Local working JSON is not a saved Cloud project.
 
-**Does saving publish my work?** No. An unchanged reconstruction with sufficient source evidence may offer a separate, unchecked contribution option. Your private saved project is independent of any consented contribution copy.
+**Does saving publish my work?** No. Saved projects stay private to your account.
 
-**Can I bring an older project?** The public document contract remains editable and portable. Crescreendo's import path accepts supported project archives. The new skill does not reinstall retired editor releases.
+**Can I bring an older project?** The public document contract remains editable and portable. Crescreendo's import path accepts supported project archives.
 
 ## Contributing
 

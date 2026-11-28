@@ -1,6 +1,6 @@
 {
   "name": "appstore-screenshot-template",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Reconstruct App Store screenshots and edit with your AI. Start without an account; sign in to save.",
   "author": {
     "name": "Crescreendo",
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "App Store Screenshot Template",
     "shortDescription": "Turn App Store screenshots into editable templates.",
-    "longDescription": "Reconstruct an App Store screenshot set in Crescreendo for free. Manual editing and PNG export stay free; adapting it to your app and continued AI editing after your confirmation require Pro. Includes the skill and remote MCP connection. Sign-in and project access approval are required. Availability follows the server policy.",
+    "longDescription": "Reconstruct an App Store screenshot set as an editable Crescreendo document with your own AI. Start without an account, edit and export watermark-free PNGs for free, and sign in only to save to your app. Includes the skill and remote MCP connection.",
     "developerName": "Crescreendo",
     "category": "Productivity",
     "capabilities": [

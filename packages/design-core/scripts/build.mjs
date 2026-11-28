@@ -1,7 +1,7 @@
 import ts from 'typescript'
 import { readFile, rm, mkdir, readdir, writeFile, stat } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'))
@@ -64,3 +64,15 @@ async function finish(directory) {
   }
 }
 await finish(options.outDir)
+
+// The Cloud schema endpoint and public porting package serve this file. Emit it
+// from the just-built runtime so a normal build/prepack cannot ship an old shape.
+const { designDocumentJsonSchema } = await import(pathToFileURL(resolve(options.outDir, 'design-document-json-schema.js')).href)
+const schemaPath = resolve(root, 'schema/design-document.schema.json')
+const schema = `${JSON.stringify(designDocumentJsonSchema(), null, 2)}\n`
+await mkdir(dirname(schemaPath), { recursive: true })
+const previousSchema = await readFile(schemaPath, 'utf8').catch(error => {
+  if (error.code === 'ENOENT') return null
+  throw error
+})
+if (previousSchema !== schema) await writeFile(schemaPath, schema)

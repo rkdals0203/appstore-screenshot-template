@@ -18,6 +18,19 @@
 
 Asset specs support `original`, `extracted`, `generated`, `edited`, `outpainted`. Derived
 assets require source references; the latter three also require a tool name. The command
-does not generate or modify image pixels. See the package README for a concrete spec.
+does not generate or modify image pixels. A spec for `porting-tools asset <workspace>
+<image> --spec <spec.json>` looks like this, with the actual source path and hash:
+
+```json
+{
+  "id": "hero-artwork",
+  "method": "outpainted",
+  "description": "Extend the observed backdrop beyond the device boundary",
+  "sources": [{ "file": "source/assets/<sha256>.png", "sha256": "<sha256>" }],
+  "tool": "Name of the image tool actually used",
+  "inferredContent": "The previously hidden area is synthesized, not recovered original pixels"
+}
+```
+
 The host's tool availability and cost policy apply. A generated-looking fixture or
 deterministic replay is not evidence that image generation succeeded.
