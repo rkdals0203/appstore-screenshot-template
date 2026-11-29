@@ -1,17 +1,17 @@
 # README media
 
-Captured on September 29, 2026 in the Development cloud editor. The README uses four visuals; two posters and two complete-set comparisons provide detail without loading every image on the front page.
+Editor visuals were captured on November 28, 2026 in the Development cloud editor; the exported PNG sets are from September 29. The README uses four visuals; two posters and two complete-set comparisons provide detail without loading every image on the front page.
 
 | File | Source |
 | --- | --- |
 | [Reference → editor](reference-to-editor.jpg) | X source frames 1–2 beside a real editor capture of the same two-frame excerpt. Actual text selection, layers and typography controls. |
 | [Replace the screen](replace-screen.gif) · [poster](replace-screen-poster.jpg) | Continuous recording of a native phone screen replacement and headline edit. |
 | [Your app](your-app.jpg) | Complete frames 1, 2, 3 and 9 from the Crescreendo adaptation, exported by the cloud browser editor. |
-| [Save and reopen](save-and-reopen.gif) · [poster](save-and-reopen-poster.jpg) | Continuous recording: draft → Save to project → existing app → Projects → same document. |
+| [Save and reopen](save-and-reopen.gif) · [poster](save-and-reopen-poster.jpg) | Continuous recording: draft → Save to project → sign in → existing app → the saved project opens again with the same design. |
 | [All nine exports](full-set.jpg) | All nine PNGs from the actual browser export. |
 | [Full source comparison](source-comparison.jpg) | X App Store captures above the preserved September 26 reconstruction render. The lower row is historical, not a new server render. |
 
-GIFs are 25 fps, edited from continuous 30 fps browser-tab recordings. Waiting and the native file chooser are cut; **Time compressed** is visible in each clip. Crops enlarge real UI. No selection outlines, editor controls or pointers were drawn onto the recordings. A 25 fps file alone is not evidence of 25 unique movement frames per second; the recorder emits variable-rate frames while the screen is idle.
+GIFs are 25 fps, edited from continuous screencasts of the editor tab (frames are emitted whenever the page changes, about every 16 ms). Waiting, the native file chooser and the sign-in are cut, and frozen holds are shortened; nothing is sped up, and **Time compressed** is visible in each clip. The editor header is cropped. No selection outlines, editor controls or pointers were drawn onto the recordings; the screencast does not include the pointer.
 
 The separate full-set server-render attempt timed out and was canceled. The successful PNG export in this media set came from the browser editor. These are Development demonstrations.
 

@@ -107,7 +107,7 @@ Your content changes. The device, tilt, crop and layout stay editable. Time comp
 
 ## Save it. Pick up where you left off.
 
-![The edited draft is saved to an existing app, then reopened from Projects with the same design.](media/save-and-reopen.gif)
+![The edited draft is saved to an existing app after sign-in, then reopened with the same design.](media/save-and-reopen.gif)
 
 Edit and export first. Save to your app when you want to keep working. Time compressed; recorded in Development. [Still image](media/save-and-reopen-poster.jpg).
 

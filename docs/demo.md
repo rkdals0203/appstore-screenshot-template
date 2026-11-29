@@ -7,7 +7,7 @@ One example runs through the README: X's App Store screenshots, their editable r
 | Reference → editor | The same original wording and colors, with actual text selection, layers and typography controls visible. |
 | Replace the screen | A real file replacement and headline edit. Device pose, crop, overlapping cards and the panorama relationship survive the replacement. |
 | Your app | Four complete PNG exports from the nine-frame Crescreendo adaptation. |
-| Save and reopen | Save to an existing app, return to Projects, and reopen the same saved document. |
+| Save and reopen | Save to an existing app and open the same saved document again. |
 
 Capture in the Development cloud environment. Release verification is recorded separately in the [release checklist](release-checklist.md).
 
@@ -30,6 +30,6 @@ See the [case study](x-case-study.md) for the design's editable structure and re
 
 ## Recorded result
 
-The September 29 Development session produced both clips from continuous tab recordings: replacement is 12.44 seconds and saving is 11.60 seconds, each delivered at 25 fps. Actual file replacement preserved the phone geometry; saving and reopening retained the same document and revision. [Measured files and provenance](../media/provenance.json).
+The November 28 Development session produced the editor still and both clips from continuous tab screencasts: replacement is 11.84 seconds and saving is 8.68 seconds, each delivered at 25 fps. Actual file replacement preserved the phone geometry; saving and reopening retained the same document. [Measured files and provenance](../media/provenance.json).
 
 The nine final PNGs came from the browser editor's export command. A separate nine-frame server render timed out at 180 seconds and was canceled; these visuals do not certify that server job as successful. The source-comparison image reuses the preserved September 26 reconstruction render, as labeled in the [case study](x-case-study.md).

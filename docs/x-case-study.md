@@ -26,7 +26,7 @@ These PNGs came from the real browser editor's **Export PNG** action. The separa
 
 ## What the clips prove
 
-The replacement clip shows a screen-file replacement and a text edit in the two-frame excerpt. The save clip shows the full adaptation becoming a saved project, followed by reopening the same document. Waiting and the native file picker are cut. These are editing and persistence demonstrations, not an uncut one-shot reconstruction.
+The replacement clip shows a screen-file replacement and a text edit in the two-frame excerpt. The save clip shows the edited excerpt becoming a saved project in an existing app, then the same document opening again. Waiting, the native file picker and sign-in are cut. These are editing and persistence demonstrations, not an uncut one-shot reconstruction.
 
 ## Remaining fidelity limits
 
