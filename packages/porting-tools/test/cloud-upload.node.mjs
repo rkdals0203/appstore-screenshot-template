@@ -60,3 +60,18 @@ test('cancellation and rejected parts stop the transfer', async t => {
   await assert.rejects(uploadCloudResource({ ...f, appOrigin: f.origin }), /upload-part-failed:401/)
   assert.equal(calls, 1)
 })
+test('uploads a recording of the app the same way, which a project never takes as a resource', async t => {
+  const { projectResourceSchema, uploadResourceSchema } = await import('../dist/project-schema.js')
+  const parts = []
+  const f = await fixture(t, async (req, res) => {
+    const buffers = []; for await (const chunk of req) buffers.push(chunk)
+    parts.push(Buffer.concat(buffers)); res.end('{}')
+  })
+  await writeFile(join(f.directory, 'recording.mp4'), f.bytes)
+  const resource = { ...f.prepared.resource, id: 'recording', kind: 'video', path: 'recording.mp4' }
+  const result = await uploadCloudResource({ ...f, appOrigin: f.origin, prepared: { ...f.prepared, resource } })
+  assert.deepEqual(Buffer.concat(parts), f.bytes)
+  assert.equal(result.next, 'finalize_upload')
+  assert.equal(projectResourceSchema.safeParse(resource).success, false)
+  assert.equal(uploadResourceSchema.safeParse({ ...resource, path: 'recording.mov' }).success, false)
+})

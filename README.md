@@ -111,6 +111,17 @@ Your content changes. The device, tilt, crop and layout stay editable. Time comp
 
 Edit and export first. Save to your app when you want to keep working. Time compressed; recorded in Development. [Still image](media/save-and-reopen-poster.jpg).
 
+## Capture your app. Skip the manual screenshots.
+
+The plugin also includes `app-store-capture`. Your agent builds your iOS app, runs it in the Simulator and uses it while recording the screen. `porting-tools keyframes` proposes stills from the recording; your agent recommends the ones worth showing, and you approve them. The recording and the approved stills then go to your app on Crescreendo, where you can review the recording and take more stills.
+
+```text
+Use app-store-capture to record my app in the Simulator
+and recommend App Store screenshots.
+```
+
+Nothing is uploaded until you approve the stills. Keeping a recording in your app needs a Crescreendo account.
+
 ## What you can edit
 
 | Element | Editable form |
@@ -127,6 +138,8 @@ Reconstruct the reference first, then adapt it with your own AI or edit it direc
 
 Use an AI agent that can inspect images, access MCP, run tools, and read local files. Image reconstruction additionally needs an image tool connected to that agent. Codex and Claude Code are the supported setup targets. The standalone installer requires Node.js 22.20+; the bundled helper and local source tools support Node.js 20.19+. See [tested versions and release limits](docs/setup.md).
 
+Capturing your own app also needs macOS with Xcode and the iOS Simulator, and a host that runs shell commands.
+
 Your AI agent and image tools use your existing provider's limits and billing. On Crescreendo, reconstruction, editing and watermark-free PNG export are free, with or without an account. The MCP tools this skill uses do not call paid generation models.
 
 Working source files stay on your computer. Required document assets are uploaded to Crescreendo, and your AI provider may process your inputs. Cloud editing and rendering require a connection.
@@ -139,7 +152,7 @@ Working source files stay on your computer. Required document assets are uploade
 
 **Is the editor open source?** This repository contains the MIT-licensed skill, document core and source/transfer tools. The hosted editor, renderer, authentication and billing are separate private software. No editor build is distributed here.
 
-**Plugin or skill?** Both use the same reconstruction instructions. The plugin also bundles the remote MCP configuration. The standalone skill prepares that connection on first use. Both require your approval to connect the AI. Account sign-in is needed only for saving to an app.
+**Plugin or skill?** Both bring the same two skills: reconstruction and app capture. The plugin also bundles the remote MCP configuration. The standalone skill prepares that connection on first use. Both require your approval to connect the AI. Account sign-in is needed only for saving to an app.
 
 **Must I sign in or save before exporting?** No. Approve the AI connection, then edit and export in the same browser. **Save to project** keeps it under your app. Local working JSON is not a saved Cloud project.
 

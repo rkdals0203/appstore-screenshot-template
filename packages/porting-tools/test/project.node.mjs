@@ -154,6 +154,40 @@ test('check reports missing image/font/model and bad links without treating it a
   assert.equal((await packProject(root, zip)).check.ok, false)
 })
 
+test('a renderer host supplies its own fonts, models and built-in images; a local project still needs the files', async () => {
+  const { inspectProjectDocument } = await import('../dist/project-document.js')
+  const { snapshot } = await fixture()
+  const draft = structuredClone(snapshot.document)
+  const children = draft.frames[0].children[0].children
+  children[0].style.fontFamily = 'Host Sans'
+  children[1].device = { ...children[1].device, type: 'iphone', frameStyle: 'mockup' }
+  const codes = (host) => inspectProjectDocument(draft, snapshot.manifest, host).map(issue => issue.code)
+  assert.ok(codes().includes('missing-font'))
+  assert.ok(codes().includes('missing-model'))
+  draft.frames[0].children.push({ type: 'IMAGE', id: 'badge', frame: { x: 0, y: 0, width: 10, height: 10 }, assetRef: 'asset:host-badge' })
+  assert.ok(codes().includes('unknown-asset'))
+  const host = { hasFont: family => family === 'Host Sans', hasModel: id => id === 'iphone-island', hasImage: id => id === 'host-badge' }
+  assert.deepEqual(codes(host).filter(code => ['missing-font', 'missing-model', 'unknown-asset', 'missing-image'].includes(code)), [])
+  // The host only answers for what it has.
+  const none = codes({ hasFont: () => false, hasModel: () => false, hasImage: () => false })
+  for (const code of ['missing-font', 'missing-model', 'unknown-asset']) assert.ok(none.includes(code), code)
+})
+
+test('an asset reference resolves as the editor resolves it: an ID equal to the reference comes first', async () => {
+  const { inspectProjectDocument } = await import('../dist/project-document.js')
+  const { snapshot } = await fixture()
+  const draft = structuredClone(snapshot.document)
+  draft.assets.push({ id: 'asset:logo', kind: 'uploaded' })
+  draft.frames[0].children.push({ type: 'IMAGE', id: 'logo', frame: { x: 0, y: 0, width: 10, height: 10 }, assetRef: 'asset:logo' })
+  const manifest = { ...snapshot.manifest, resources: [...snapshot.manifest.resources,
+    { kind: 'image', id: 'asset:logo', path: 'assets/logo.png', sha256: 'a'.repeat(64), bytes: 1 }] }
+  const logoIssues = inspectProjectDocument(draft, manifest).filter(issue => issue.path.startsWith('frames.0.children.1'))
+  assert.deepEqual(logoIssues, [])
+  // The bare-ID convention of portable projects is unchanged: `asset:screen-a` names asset `screen-a`.
+  draft.frames[0].children.push({ type: 'IMAGE', id: 'shot', frame: { x: 0, y: 0, width: 10, height: 10 }, assetRef: 'asset:screen-a' })
+  assert.deepEqual(inspectProjectDocument(draft, manifest).filter(issue => issue.path.startsWith('frames.0.children.2')), [])
+})
+
 test('native flat requires its model and retains its explicit mode through portable archive round trip', async () => {
   const { root, spec, snapshot } = await fixture()
   const doc = structuredClone(snapshot.document)

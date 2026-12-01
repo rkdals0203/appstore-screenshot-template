@@ -4,6 +4,30 @@ This distribution uses the hosted Crescreendo editor and remote MCP. It contains
 no editor binary or browser installer. Public code is MIT licensed; the hosted
 service is separate.
 
+## Version 0.1.5 — app capture and keyframes
+
+- The plugin adds a second skill, `app-store-capture`. The agent builds the user's iOS app,
+  runs it in the Simulator, records the screen while using it and recommends stills. After
+  the user approves them, the recording and the stills go to the user's app with
+  `add_recording`. Keeping a recording needs a signed-in account connection.
+- `porting-tools keyframes` proposes stills from a screen recording: for each stretch where
+  the screen rested, the frame it stayed on longest, then moments of motion unlike the rest.
+  It reads video with ffmpeg when installed, otherwise with AVFoundation on macOS.
+- `prepare_upload` accepts a screen recording (kind `video`, `.mp4`). Projects and their
+  manifests still do not.
+- A clean installation outside the private repository, `npm ci`, build and both test suites
+  (63 tests) pass with no service credentials. From a 65-second Simulator recording of a sample
+  app, the published tools propose its four resting screens.
+- Codex CLI 0.153.0 and Claude Code 2.1.296 installed the plugin from the release tree in
+  isolated settings with both skills and one production MCP server. The `skills` 1.9.1
+  installer installed both skills, and the setup helper reported the expected state.
+- The capture flow (record, keyframes, upload, `add_recording`, the app's page, reviewing the
+  recording and starting a screenshot set from its stills) was run end to end against the
+  Development service on December 1, 2026. Production runs the same server code.
+
+Not repeated for this release: OAuth approval and reconstruction through the production
+MCP. Those flows are unchanged from 0.1.4.
+
 ## Version 0.1.4 — current document contract and focused instructions
 
 - The document core and JSON schema match the contract the production service accepts,
@@ -30,6 +54,10 @@ from 0.1.2.
 
 Local source tools support Node.js 20.19+; the standalone `skills` installer requires
 Node.js 22.20+. Other platforms than macOS arm64 have not been certified.
+
+App capture needs macOS with Xcode and the iOS Simulator; it covers iOS apps only. Apps that
+need a login, secrets missing from the repository or a server that is not running depend on
+the user to sign in or provide a demo mode.
 
 The editor tab must remain open with its guest or account session for renders. The host may require a
 new conversation after installation. OAuth renewal and reconnect behavior depends on

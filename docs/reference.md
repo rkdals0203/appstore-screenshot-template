@@ -4,7 +4,9 @@
 
 The public packages are `@crescreendo/design-core` (DesignDocument v2 and operations) and `@crescreendo/porting-tools` (collection, local working files, comparison and transfer). They are distributed as source in this GitHub repository, not as npm registry releases. The plugin manifest identifies the public release; the server's `protocolVersion` identifies its separate API contract.
 
-Run `porting-tools --help` for exact commands. Local commands are `capture`, `files`, `asset`, `compare`, `init`, `check`, `read`, `save`, `pack`, `unpack`, and `upload`. They do not create a permanent app or run a local editor.
+Run `porting-tools --help` for exact commands. Local commands are `capture`, `files`, `asset`, `compare`, `init`, `check`, `read`, `save`, `pack`, `unpack`, `upload`, and `keyframes`. They do not create a permanent app or run a local editor.
+
+`keyframes` reads a screen recording and proposes stills: screens that rested, then moments of motion unlike the rest. It writes full-size frames, a numbered contact sheet and `keyframes.json`; it does not choose. The `app-store-capture` skill uses it.
 
 ## Binary transfer
 

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { readProjectFile } from './files.js'
-import { projectResourceSchema } from './project-schema.js'
+import { uploadResourceSchema } from './project-schema.js'
 
 const preparedSchema = z.object({
   uploadId: z.string().uuid(),
@@ -8,7 +8,7 @@ const preparedSchema = z.object({
   ticket: z.string().min(1),
   partBytes: z.number().int().min(1).max(16 * 1024 * 1024),
   expiresAt: z.number().int(),
-  resource: projectResourceSchema,
+  resource: uploadResourceSchema,
 })
 
 /** Transfer only the exact file authorized by prepare_upload. Never print the ticket. */

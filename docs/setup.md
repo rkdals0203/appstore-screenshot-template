@@ -114,8 +114,9 @@ Published-installation checks and earlier authentication evidence are documented
 in [verification and known limits](release-checklist.md).
 
 Source contributors can run `npm ci`, `npm run build`, and `npm test` with the
-included lockfile. The same skill is stored inside the plugin's `skills/` directory;
-standalone installers discover it there. No duplicate instruction set is maintained.
+included lockfile. Both skills (`appstore-screenshot-template` and `app-store-capture`)
+are stored inside the plugin's `skills/` directory; standalone installers discover them
+there. No duplicate instruction set is maintained.
 
 Official references: [Codex plugins](https://developers.openai.com/plugins/build/plugins)
 · [Codex MCP](https://developers.openai.com/codex/mcp/)

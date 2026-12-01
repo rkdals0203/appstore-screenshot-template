@@ -8,6 +8,7 @@ import { compareImages } from './comparison.js'
 import { readProject, saveProject, checkProject } from './project.js'
 import { packProject, unpackProject } from './project-archive.js'
 import { uploadCloudResource } from './cloud-upload.js'
+import { extractKeyframes } from './keyframe-video.js'
 
 const help = `App Store Screenshot Template tools
   capture <app-store-url-or-id> <workspace> [--storefronts us,kr] [--shelf id]
@@ -21,12 +22,15 @@ const help = `App Store Screenshot Template tools
   pack <workspace> <archive.zip>
   unpack <archive.zip> <new-workspace>
   upload <workspace> --prepared <prepare-upload-response.json> --origin <app-origin>
+  keyframes <recording> <new-directory> [--rotate 90] [--limit 24]
 
 Local files are working material. These commands do not save a Crescreendo app.
 Use the connected Crescreendo MCP to create/edit a cloud draft and render it.
 Open the editor URL returned by MCP. No local editor or capture browser is installed.
 check validates files and references, not visual quality. compare never approves design.
 upload sends one verified binary; call finalize_upload afterward. Keep ticket files private.
+keyframes proposes stills from a screen recording (resting screens, then distinct moments of
+motion) with a numbered contact sheet; it does not choose. Look at the sheet and recommend.
 `
 const optionsByCommand = {
   capture: { storefronts: { type: 'string' }, shelf: { type: 'string' } },
@@ -34,6 +38,7 @@ const optionsByCommand = {
   init: { document: { type: 'string' }, spec: { type: 'string' } }, check: {}, read: {},
   save: { document: { type: 'string' }, revision: { type: 'string' }, spec: { type: 'string' } },
   pack: {}, unpack: {}, upload: { prepared: { type: 'string' }, origin: { type: 'string' } },
+  keyframes: { rotate: { type: 'string' }, limit: { type: 'string' } },
 } as const
 async function readJson(path: string) {
   const file = resolve(path)
@@ -64,6 +69,9 @@ async function main() {
   else if (command === 'unpack' && p.length === 2) result = await unpackProject(resolve(p[0]), resolve(p[1]))
   else if (command === 'upload' && p.length === 1 && value('prepared') && value('origin')) {
     result = await uploadCloudResource({ directory: resolve(p[0]), prepared: await readJson(value('prepared')!), appOrigin: value('origin')! })
+  } else if (command === 'keyframes' && p.length === 2) {
+    const number = (key: string) => value(key) === undefined ? undefined : Number(value(key))
+    result = await extractKeyframes({ video: p[0]!, directory: p[1]!, rotate: number('rotate'), limit: number('limit') })
   } else throw new Error(`invalid-arguments\n${help}`)
   console.log(JSON.stringify(result, null, 2))
 }

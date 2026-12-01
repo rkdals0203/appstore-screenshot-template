@@ -28,6 +28,16 @@ export const projectResourceSchema = z.discriminatedUnion('kind', [
   }).strict(),
   resourceBase.extend({ kind: z.literal('model'), device: z.string().min(1).max(160) }).strict(),
 ])
+/**
+ * A screen recording of the user's app (mp4). It is uploaded to the app as material for stills and
+ * videos; it is never a project resource, so projects and their manifests do not accept it.
+ */
+export const recordingUploadSchema = resourceBase.extend({
+  kind: z.literal('video'),
+  path: pathSchema.refine(value => value.toLowerCase().endsWith('.mp4'), 'Expected an .mp4 recording'),
+}).strict()
+/** What prepare_upload accepts: a project resource, or a recording of the app. */
+export const uploadResourceSchema = z.discriminatedUnion('kind', [...projectResourceSchema.options, recordingUploadSchema])
 export const projectSpecSchema = z.object({
   title: z.string().min(1).max(200),
   resources: z.array(projectResourceSchema).max(PROJECT_FILE_LIMIT),
@@ -47,6 +57,7 @@ export const projectManifestSchema = projectSpecSchema.extend({
 export type ProjectSpec = z.input<typeof projectSpecSchema>
 export type ProjectManifest = z.infer<typeof projectManifestSchema>
 export type ProjectResource = z.infer<typeof projectResourceSchema>
+export type UploadResource = z.infer<typeof uploadResourceSchema>
 export type ProjectFileReference = z.infer<typeof fileReferenceSchema>
 
 export function projectFiles(manifest: ProjectManifest): ProjectFileReference[] {

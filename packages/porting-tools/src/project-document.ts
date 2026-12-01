@@ -4,12 +4,23 @@ import type { ProjectManifest } from './project-schema.js'
 
 export interface ProjectDiagnostic { code: string; path: string; message: string }
 
+/**
+ * What the renderer supplies besides the project's own files. A local project renders only from
+ * its files and has no host; the cloud editor loads its own font catalog and device models.
+ */
+export interface ProjectRenderHost {
+  hasFont(family: string): boolean
+  hasModel(modelId: string): boolean
+  /** A built-in image the renderer draws for this asset ID when the document does not declare it. */
+  hasImage(assetId: string): boolean
+}
+
 export function parseProjectDocument(value: unknown): DesignDocument {
   // Parse for validation/defaults, without writing the normalized result over the source.
   return designDocumentSchema.parse(value)
 }
 
-export function inspectProjectDocument(document: DesignDocument, project: ProjectManifest): ProjectDiagnostic[] {
+export function inspectProjectDocument(document: DesignDocument, project: ProjectManifest, host?: ProjectRenderHost): ProjectDiagnostic[] {
   const issues: ProjectDiagnostic[] = []
   const issue = (code: string, path: string, message: string) => { issues.push({ code, path, message }) }
   const resources = new Map(project.resources.map(resource => [resource.id, resource]))
@@ -22,7 +33,9 @@ export function inspectProjectDocument(document: DesignDocument, project: Projec
       issue('nonportable-asset', path, 'Use a stable asset ID, not a transport URL or file path')
       return
     }
-    const id = reference.startsWith('asset:') ? reference.slice(6) : reference
+    // As the editor resolves it: an asset whose ID is the reference itself, else the ID after `asset:`.
+    const id = assets.has(reference) || !reference.startsWith('asset:') ? reference : reference.slice(6)
+    if (!assets.has(id) && host?.hasImage(id)) return
     if (!assets.has(id)) issue('unknown-asset', path, `Document does not declare asset ${id}`)
     if (resources.get(id)?.kind !== 'image') issue('missing-image', path, `No local image for ${id}`)
   }
@@ -53,7 +66,7 @@ export function inspectProjectDocument(document: DesignDocument, project: Projec
     const found = project.resources.some(resource => resource.kind === 'font'
       && resource.family.toLowerCase() === family.toLowerCase() && resource.style === (style.fontStyle ?? 'normal')
       && resource.weight[0] <= weight && resource.weight[1] >= weight)
-    if (!found) issue('missing-font', path, `${family}, ${weight}, ${style.fontStyle ?? 'normal'} requires a local font file`)
+    if (!found && !host?.hasFont(family)) issue('missing-font', path, `${family}, ${weight}, ${style.fontStyle ?? 'normal'} requires a local font file`)
   }
   const visit = (layers: DesignLayer[], path: string) => {
     layers.forEach((layer, index) => {
@@ -72,7 +85,8 @@ export function inspectProjectDocument(document: DesignDocument, project: Projec
         if (layer.screenBinding.assetRef) imageRef(layer.screenBinding.assetRef, `${at}.screenBinding.assetRef`)
         const input = layer.screenBinding.appImageIndex
         if (input != null && !project.screenshots[input]) issue('missing-screenshot', `${at}.screenBinding.appImageIndex`, String(input))
-        if ((layer.device.frameStyle === 'mockup' || layer.device.flatStyle !== undefined) && !project.resources.some(resource => resource.kind === 'model' && resolveMockupModelId(resource.device) === resolveMockupModelId(layer.device))) {
+        if ((layer.device.frameStyle === 'mockup' || layer.device.flatStyle !== undefined) && !project.resources.some(resource => resource.kind === 'model' && resolveMockupModelId(resource.device) === resolveMockupModelId(layer.device))
+          && !host?.hasModel(resolveMockupModelId(layer.device))) {
           issue('missing-model', `${at}.device`, `No local GLB for ${resolveMockupModelId(layer.device)}`)
         }
       }

@@ -19,6 +19,7 @@ current host and authenticate. Report any remaining connection blocker before po
 | `get_render_result`, `cancel_render` | Observe every frame or cancel an unfinished job |
 | `complete_reconstruction` | Record the finished reconstruction once with document ID, stable request ID and base revision/hash |
 | `list_projects` | Saved projects permitted to the connection; no unsaved-draft inventory |
+| `list_apps`, `add_recording` | The user's apps; a screen recording of the app (kind `video`) with the approved stills, put in that app |
 
 The connected server may list further tools. Read each one's own description before
 using it; this table covers the reconstruction and editing flow.
