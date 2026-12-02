@@ -1,5 +1,5 @@
 ---
-name: appstore-screenshot-template
+name: rea-appstore-screenshots
 license: MIT
 description: Reconstruct an App Store screenshot set as an editable document, preserve original source order and design, extract or restore image assets, and compare actual renders. Use for App Store URL reconstruction, fidelity diagnosis, or adapting and editing an existing Crescreendo document with the user’s AI, subject to its server-reported access.
 ---

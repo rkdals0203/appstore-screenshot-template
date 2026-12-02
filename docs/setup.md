@@ -11,7 +11,7 @@ They do not install a local editor.
 
 ```bash
 codex plugin marketplace add rkdals0203/appstore-screenshot-template
-codex plugin add appstore-screenshot-template@crescreendo
+codex plugin add crescreendo@crescreendo
 ```
 
 Open the plugin in Codex and use **Connect**, then approve the AI connection in the
@@ -22,12 +22,12 @@ do not also run `codex mcp add`. Start a new conversation if tools are not loade
 
 ```bash
 claude plugin marketplace add rkdals0203/appstore-screenshot-template
-claude plugin install appstore-screenshot-template@crescreendo --scope user
+claude plugin install crescreendo@crescreendo --scope user
 ```
 
 In Claude Code, open `/mcp`, select the plugin's Crescreendo server, and authenticate.
 Restart the session if the skill/server is not listed. You can invoke the skill with
-`/appstore-screenshot-template:appstore-screenshot-template` or ask in natural language.
+`/crescreendo:rea-appstore-screenshots` or ask in natural language.
 Do not also register a standalone Crescreendo server.
 
 ## Standalone skill
@@ -114,7 +114,7 @@ Published-installation checks and earlier authentication evidence are documented
 in [verification and known limits](release-checklist.md).
 
 Source contributors can run `npm ci`, `npm run build`, and `npm test` with the
-included lockfile. Both skills (`appstore-screenshot-template` and `app-store-capture`)
+included lockfile. Both skills (`rea-appstore-screenshots` and `appstore-record`)
 are stored inside the plugin's `skills/` directory; standalone installers discover them
 there. No duplicate instruction set is maintained.
 

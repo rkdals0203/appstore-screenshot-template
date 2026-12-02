@@ -13,7 +13,7 @@ Run only the active host's commands, in a terminal the user can see. Check first
 add the server only when nothing usable is there:
 
 - **Codex.** `codex plugin list --json` and `codex mcp list --json`. If the plugin
-  `appstore-screenshot-template@crescreendo` is installed and enabled, use it. If a server
+  `crescreendo@crescreendo` is installed and enabled, use it. If a server
   named `crescreendo`, or any enabled server with the URL above, exists with streamable HTTP,
   reuse it. Otherwise add it:
 

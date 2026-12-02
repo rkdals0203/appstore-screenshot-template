@@ -4,6 +4,17 @@ This distribution uses the hosted Crescreendo editor and remote MCP. It contains
 no editor binary or browser installer. Public code is MIT licensed; the hosted
 service is separate.
 
+## Version 0.2.0 — the plugin is named Crescreendo
+
+- The plugin is now `crescreendo` (shown as "Crescreendo"), installed as `crescreendo@crescreendo`
+  from the same marketplace, and lives in `plugins/crescreendo`.
+- The reconstruction skill is now `rea-appstore-screenshots` (`/crescreendo:rea-appstore-screenshots`
+  in Claude Code, `$rea-appstore-screenshots` in Codex), and the capture skill is now `appstore-record`.
+- If you installed `appstore-screenshot-template@crescreendo`, uninstall it and install
+  `crescreendo@crescreendo`; the earlier name receives no further updates. Standalone
+  `appstore-screenshot-template` and `app-store-capture` skills can be removed after adding the
+  new ones. Reconnect your AI once.
+
 ## Version 0.1.10 — directory listing fields
 
 - The Claude manifest names the plugin "App Store Screenshot Template" and links its

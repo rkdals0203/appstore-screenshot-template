@@ -1,7 +1,7 @@
 interface:
   display_name: "App Store Capture"
   short_description: "Record your app in the Simulator and pick App Store stills"
-  default_prompt: "Use $app-store-capture to record my app in the Simulator and recommend App Store screenshots."
+  default_prompt: "Use $appstore-record to record my app in the Simulator and recommend App Store screenshots."
 dependencies:
   tools:
     - type: "mcp"

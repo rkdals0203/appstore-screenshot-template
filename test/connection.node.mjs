@@ -7,9 +7,9 @@ const MCP_URL = 'https://mcp.crescreendo.com/mcp'
 // In this source tree the public repository is a folder beside the skills; in the public repository it is the root.
 const source = existsSync(new URL('../skill/SKILL.md', import.meta.url))
 const root = source ? new URL('../public-repository/', import.meta.url) : new URL('../', import.meta.url)
-const plugin = 'plugins/appstore-screenshot-template/'
-const skill = source ? new URL('../skill/', import.meta.url) : new URL(`${plugin}skills/appstore-screenshot-template/`, root)
-const capture = source ? new URL('../capture-skill/', import.meta.url) : new URL(`${plugin}skills/app-store-capture/`, root)
+const plugin = 'plugins/crescreendo/'
+const skill = source ? new URL('../skill/', import.meta.url) : new URL(`${plugin}skills/rea-appstore-screenshots/`, root)
+const capture = source ? new URL('../capture-skill/', import.meta.url) : new URL(`${plugin}skills/appstore-record/`, root)
 const json = path => JSON.parse(readFileSync(new URL(path, root), 'utf8'))
 const text = (base, path) => readFileSync(new URL(path, base), 'utf8')
 
@@ -17,7 +17,7 @@ test('both plugins, marketplaces and standalone metadata use the same endpoint a
   const versions = new Set()
   for (const host of ['codex', 'claude']) {
     const p = json(`${plugin}.${host}-plugin/plugin.json`)
-    assert.equal(p.name, 'appstore-screenshot-template')
+    assert.equal(p.name, 'crescreendo')
     assert.match(p.version, /^\d+\.\d+\.\d+$/)
     versions.add(p.version)
     assert.equal(p.license, 'MIT')
@@ -28,7 +28,7 @@ test('both plugins, marketplaces and standalone metadata use the same endpoint a
   const codex = json('.agents/plugins/marketplace.json')
   const claude = json('.claude-plugin/marketplace.json')
   assert.equal(codex.name, 'crescreendo'); assert.equal(claude.name, codex.name)
-  assert.equal(codex.plugins[0].source.path, './plugins/appstore-screenshot-template')
+  assert.equal(codex.plugins[0].source.path, './plugins/crescreendo')
   assert.equal(claude.plugins[0].source, codex.plugins[0].source.path)
   for (const base of [skill, capture]) assert.ok(text(base, 'agents/openai.yaml').includes(MCP_URL))
 })

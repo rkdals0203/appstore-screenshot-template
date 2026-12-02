@@ -27,7 +27,7 @@ Choose your host, install, then approve the AI connection in the temporary edito
 
 ```bash
 codex plugin marketplace add rkdals0203/appstore-screenshot-template
-codex plugin add appstore-screenshot-template@crescreendo
+codex plugin add crescreendo@crescreendo
 ```
 
 In Codex, open the plugin and use **Connect** to approve access to this temporary work. No account is needed to start.
@@ -40,7 +40,7 @@ Start a new conversation if the installed skill or tools do not appear.
 
 ```bash
 claude plugin marketplace add rkdals0203/appstore-screenshot-template
-claude plugin install appstore-screenshot-template@crescreendo --scope user
+claude plugin install crescreendo@crescreendo --scope user
 ```
 
 Open `/mcp`, select the plugin's Crescreendo server, and approve the AI connection. This OAuth step does not require a Crescreendo account.
@@ -57,8 +57,9 @@ npx skills add rkdals0203/appstore-screenshot-template
 
 Requires Node.js 22.20+ for the current `skills` installer.
 
-Give your agent the App Store request below. On first use it runs the bundled setup
-helper for Codex or Claude Code, then guides you through AI connection approval. Installation itself
+Give your agent the App Store request below. On first use it checks Codex or Claude Code
+for the plugin or an existing Crescreendo server, otherwise adds the server with the host's own
+`mcp add` command, then guides you through AI connection approval. Installation itself
 only copies the skill; it does not change MCP settings or grant account access.
 If the host needs a fresh session to load tools, resume the same request there.
 
@@ -69,7 +70,7 @@ Use one installation path. [Setup and troubleshooting →](docs/setup.md)
 ### 2. Give your agent an App Store link
 
 ```text
-Use appstore-screenshot-template to reconstruct the complete screenshot
+Use rea-appstore-screenshots to reconstruct the complete screenshot
 set at this App Store URL as an editable Crescreendo draft:
 
 [App Store URL]
@@ -113,15 +114,15 @@ Edit and export first. Save to your app when you want to keep working. Time comp
 
 ## Capture your app. Skip the manual screenshots.
 
-The plugin also includes `app-store-capture`. Your agent builds your iOS app and uses it in the Simulator through Crescreendo's app runner while recording the screen. Every action is kept as a flow, so the same walk can be recorded again later in another language, on another device or after an update. `porting-tools keyframes` proposes stills from the recording; your agent recommends the ones worth showing, and you approve them. The recording, its flow and the approved stills then go to your app on Crescreendo, where you can review the recording and take more stills.
+The plugin also includes `appstore-record`. Your agent builds your iOS app and uses it in the Simulator through Crescreendo's app runner while recording the screen. Every action is kept as a flow, so the same walk can be recorded again later in another language, on another device or after an update. `porting-tools keyframes` proposes stills from the recording; your agent recommends the ones worth showing, and you approve them. The recording, its flow and the approved stills then go to your app on Crescreendo, where you can review the recording and take more stills.
 
 ```text
-Use app-store-capture to record my app in the Simulator
+Use appstore-record to record my app in the Simulator
 and recommend App Store screenshots.
 ```
 
 ```text
-Use app-store-capture to record my app again in German.
+Use appstore-record to record my app again in German.
 ```
 
 Nothing is uploaded until you approve the stills. Keeping a recording in your app needs a Crescreendo account.

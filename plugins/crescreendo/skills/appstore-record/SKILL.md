@@ -1,5 +1,5 @@
 ---
-name: app-store-capture
+name: appstore-record
 license: MIT
 description: Run the user's own iOS app in the Simulator, use it through Crescreendo's app runner while recording the screen, and turn the recording into recommended App Store screenshot stills (keyframes), so the user never takes screenshots by hand. Every action is kept as a flow that can be run again in another language, on another device or after an app update. Then put the recording, its flow and the approved stills in the user's app on Crescreendo. Use when the user wants App Store screenshots of their app, screenshots for a Crescreendo project, or the same screens again in another language, on another device or for a new version.
 ---
@@ -20,7 +20,7 @@ walks it again at the app's own speed, in any language the app has, on any Simul
 - This needs a Mac with Xcode and the iOS Simulator, and a host that runs shell commands
   (Claude Code, Codex). A chat-only host cannot do it: say so instead of improvising.
 - Check the Crescreendo connection first: call its `get_capabilities` tool. If it is not
-  connected, follow the connection steps of the `appstore-screenshot-template` skill.
+  connected, follow the connection steps of the `rea-appstore-screenshots` skill.
 - Get the tools as that skill's tools reference describes. The command is
   `node <checkout>/packages/porting-tools/dist/public-cli.js`, written `porting-tools` below.
   Write that full command each time: a shell variable holding it does not run in zsh.
@@ -223,7 +223,7 @@ candidates, add `--show` to its step and run the flow again.
 2. From the working folder, upload the recording, each approved still and the flow:
    `prepare_upload` (the recording as kind `video`, path `take-1/upload.mp4`; each still as
    kind `image`; the flow file as kind `flow`, path `flow.json`), then `porting-tools upload`
-   with the private response, then `finalize_upload` (the `appstore-screenshot-template` tools
+   with the private response, then `finalize_upload` (the `rea-appstore-screenshots` tools
    reference has the exact steps). Upload the flow exactly as the take ran it.
 3. `add_recording` with a new `requestId`, the app, the recording's upload ID, the
    `candidates` of `keyframes.json` as `keyframes`, the approved stills in order (each with its
