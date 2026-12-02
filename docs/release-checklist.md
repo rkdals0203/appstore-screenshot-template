@@ -4,6 +4,12 @@ This distribution uses the hosted Crescreendo editor and remote MCP. It contains
 no editor binary or browser installer. Public code is MIT licensed; the hosted
 service is separate.
 
+## Version 0.1.9 — capture skill wording
+
+- `app-store-capture` asks the agent to write the full `porting-tools` command each time
+  instead of making a wrapper script, and to save the flow file from `flowUrl` instead of
+  showing a download command.
+
 ## Version 0.1.8 — no scripts in the skills
 
 - The skills ship no scripts. A standalone skill adds the Crescreendo server with the host's

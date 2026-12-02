@@ -23,8 +23,7 @@ walks it again at the app's own speed, in any language the app has, on any Simul
   connected, follow the connection steps of the `appstore-screenshot-template` skill.
 - Get the tools as that skill's tools reference describes. The command is
   `node <checkout>/packages/porting-tools/dist/public-cli.js`, written `porting-tools` below.
-  Put it in a small executable script named `porting-tools` in the working folder and call
-  that: a shell variable holding the command does not run in zsh.
+  Write that full command each time: a shell variable holding it does not run in zsh.
 - Find the app in the user's repository (Xcode project or workspace and scheme, or the
   React Native, Flutter or Expo project). Ask only when several apps fit.
 - Keep one working folder outside the repository for this capture: the flow file, sample
@@ -243,9 +242,8 @@ after an app update:
 
 1. `list_apps`: the app's `latestRecordings` say which have a flow. `get_recording` with that
    recording ID gives its device, language, steps, stills and `flowUrl`.
-2. Download the flow at once into a new working folder; the link works for one minute (call
-   `get_recording` again for a new one):
-   `curl -fsS -o <working-folder>/flow.json "<flowUrl>"`.
+2. Save the file at `flowUrl` as `flow.json` in a new working folder at once; the link works
+   for one minute (call `get_recording` again for a new one).
 3. If the flow has `setup.directory`, make that folder again beside the flow from
    `setup.notes`.
 4. Build and install the current app on the device you want, as in "1. Build and install".
