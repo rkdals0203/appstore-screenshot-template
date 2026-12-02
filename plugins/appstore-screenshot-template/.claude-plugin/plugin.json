@@ -1,7 +1,7 @@
 {
   "name": "appstore-screenshot-template",
-  "version": "0.1.9",
-  "description": "Reconstruct App Store screenshots and edit with your AI. Start without an account; sign in to save.",
+  "version": "0.1.10",
+  "description": "Design App Store screenshots with your AI in Crescreendo: rebuild a reference set as editable layers, adapt it to your app, and render PNGs. Start without an account; sign in to save.",
   "author": {
     "name": "Crescreendo",
     "url": "https://crescreendo.com"
@@ -15,5 +15,9 @@
     "design",
     "mcp"
   ],
-  "privacyPolicyUrl": "https://crescreendo.com/privacy"
+  "privacyPolicyUrl": "https://crescreendo.com/privacy",
+  "displayName": "App Store Screenshot Template",
+  "documentationUrl": "https://crescreendo.com/mcp",
+  "supportUrl": "https://crescreendo.com/support",
+  "termsOfServiceUrl": "https://crescreendo.com/terms"
 }

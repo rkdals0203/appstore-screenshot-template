@@ -4,6 +4,12 @@ This distribution uses the hosted Crescreendo editor and remote MCP. It contains
 no editor binary or browser installer. Public code is MIT licensed; the hosted
 service is separate.
 
+## Version 0.1.10 — directory listing fields
+
+- The Claude manifest names the plugin "App Store Screenshot Template" and links its
+  documentation (`https://crescreendo.com/mcp`), support and terms. Both manifests and the
+  Claude marketplace share one description that names Crescreendo.
+
 ## Version 0.1.9 — capture skill wording
 
 - `app-store-capture` asks the agent to write the full `porting-tools` command each time
