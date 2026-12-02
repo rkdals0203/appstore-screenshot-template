@@ -1,14 +1,15 @@
 {
   "name": "@crescreendo/porting-tools",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "private": false,
-  "description": "Source collection, document checks, keyframes from app recordings and scoped cloud transfers for App Store screenshots",
+  "description": "Source collection, document checks, app flows in the Simulator, keyframes from app recordings and scoped cloud transfers for App Store screenshots",
   "type": "module",
   "engines": {
     "node": ">=20.19.0"
   },
   "files": [
     "dist",
+    "ios-runner",
     "README.md",
     "LICENSE"
   ],
@@ -38,6 +39,11 @@
       "import": "./dist/files.js",
       "require": "./dist/files.js"
     },
+    "./flow": {
+      "types": "./dist/app-flow.d.ts",
+      "import": "./dist/app-flow.js",
+      "require": "./dist/app-flow.js"
+    },
     "./mockup-model": {
       "types": "./dist/mockup-model.d.ts",
       "import": "./dist/mockup-model.js",
@@ -50,7 +56,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@crescreendo/design-core": "0.1.5",
+    "@crescreendo/design-core": "0.1.6",
     "fflate": "0.8.3",
     "sharp": "0.35.5",
     "zod": "4.6.6"

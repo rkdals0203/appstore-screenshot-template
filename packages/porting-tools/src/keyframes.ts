@@ -27,7 +27,8 @@ export interface KeyframeCandidate {
   frameIndex: number
   t: number
   /**
-   * settled: the frame the screen rested on, shown from `t` for `rest` seconds.
+   * settled: the frame the screen rested on; from `t` the screen stayed visibly the same for `rest`
+   * seconds (a small animation such as a pulsing button does not end the rest).
    * moment: picked from continuous motion because it looks unlike the others.
    */
   kind: 'settled' | 'moment'
@@ -134,7 +135,7 @@ export function selectKeyframes(scan: KeyframeScan, options: { limit?: number } 
     for (let index = run.first + 1; index <= run.last; index++) if (held(index) >= held(rested)) rested = index
     const frame = scan.frames[rested]!
     if (chosen.some(c => frameDistance(scan.frames[c.frameIndex]!.pixels, frame.pixels) <= VISIBLE_CHANGE)) continue
-    chosen.push({ frameIndex: rested, t: frame.t, kind: 'settled', rest: round(held(rested)) })
+    chosen.push({ frameIndex: rested, t: frame.t, kind: 'settled', rest: round(run.end - frame.t) })
   }
   // Stretches with no resting screen: launch animations, games, scrolling.
   const stretches: { frames: number[]; span: number }[] = []

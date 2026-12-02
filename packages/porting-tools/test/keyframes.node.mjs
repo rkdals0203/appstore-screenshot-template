@@ -56,7 +56,19 @@ test('…and before the next change begins: a menu starting to open, or the reco
     { t: 0, pixels: files }, { t: 9, pixels: opening }, { t: 9.1, pixels: menu },
     { t: 12, pixels: home }, { t: 19.5, pixels: lastTick },
   ], 20))
-  assert.deepEqual(picks.map(p => [p.t, p.rest]), [[0, 9], [9.1, 2.9], [12, 7.5]])
+  // The rest runs from the still to the next visible change; the tiny changes after it do not end it.
+  assert.deepEqual(picks.map(p => [p.t, p.rest]), [[0, 9.1], [9.1, 2.9], [12, 8]])
+})
+
+test('a screen with a small animation rests for as long as it stays visibly the same', () => {
+  // A pulsing button: the screen changes a little every 0.1 s for 6 s, then another screen comes.
+  const frames = [{ t: 0, pixels: screen(10) }]
+  for (let i = 0; i < 60; i++) frames.push({ t: 2 + i / 10, pixels: screen(200, { top: 60, rows: 1, grey: 200 - (i % 3) }) })
+  frames.push({ t: 8, pixels: screen(90) })
+  const pulse = selectKeyframes(scan(frames, 12)).find(p => p.t >= 2 && p.t < 8)
+  assert.equal(pulse.kind, 'settled')
+  // Every frame shows for 0.1 s, yet the screen itself stayed until 8 s.
+  assert.ok(pulse.rest >= 8 - pulse.t - 0.001 && pulse.rest > 0.1)
 })
 
 test('continuous motion: distinct moments, about one for every three seconds', () => {

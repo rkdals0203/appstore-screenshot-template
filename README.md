@@ -113,11 +113,15 @@ Edit and export first. Save to your app when you want to keep working. Time comp
 
 ## Capture your app. Skip the manual screenshots.
 
-The plugin also includes `app-store-capture`. Your agent builds your iOS app, runs it in the Simulator and uses it while recording the screen. `porting-tools keyframes` proposes stills from the recording; your agent recommends the ones worth showing, and you approve them. The recording and the approved stills then go to your app on Crescreendo, where you can review the recording and take more stills.
+The plugin also includes `app-store-capture`. Your agent builds your iOS app and uses it in the Simulator through Crescreendo's app runner while recording the screen. Every action is kept as a flow, so the same walk can be recorded again later in another language, on another device or after an update. `porting-tools keyframes` proposes stills from the recording; your agent recommends the ones worth showing, and you approve them. The recording, its flow and the approved stills then go to your app on Crescreendo, where you can review the recording and take more stills.
 
 ```text
 Use app-store-capture to record my app in the Simulator
 and recommend App Store screenshots.
+```
+
+```text
+Use app-store-capture to record my app again in German.
 ```
 
 Nothing is uploaded until you approve the stills. Keeping a recording in your app needs a Crescreendo account.

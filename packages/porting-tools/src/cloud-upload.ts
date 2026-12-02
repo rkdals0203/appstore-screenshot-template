@@ -7,11 +7,16 @@ const preparedSchema = z.object({
   url: z.string().url(),
   ticket: z.string().min(1),
   partBytes: z.number().int().min(1).max(16 * 1024 * 1024),
+  /** The parts the server already holds, written and read back: a renewed ticket sends only the rest. */
+  storedParts: z.array(z.number().int().nonnegative()).default([]),
   expiresAt: z.number().int(),
   resource: uploadResourceSchema,
 })
 
-/** Transfer only the exact file authorized by prepare_upload. Never print the ticket. */
+/**
+ * Transfer only the exact file authorized by prepare_upload, leaving out the parts the server already
+ * stored. Never print the ticket.
+ */
 export async function uploadCloudResource(input: {
   directory: string
   prepared: unknown
@@ -30,9 +35,14 @@ export async function uploadCloudResource(input: {
   const bytes = await readProjectFile(input.directory, prepared.resource.path, prepared.resource.sha256)
   if (bytes.length !== prepared.resource.bytes) throw new Error('upload-file-size-mismatch')
   const parts = Math.ceil(bytes.length / prepared.partBytes)
+  const stored = new Set(prepared.storedParts)
+  let sent = 0
   for (let part = 0; part < parts; part++) {
+    if (stored.has(part)) continue
     input.signal?.throwIfAborted()
-    if (prepared.expiresAt <= Date.now()) throw new Error('upload-ticket-expired: repeat prepare_upload with the same request ID')
+    if (prepared.expiresAt <= Date.now()) {
+      throw new Error(`upload-ticket-expired: ${stored.size + sent} of ${parts} parts are stored; repeat prepare_upload with the same request ID and run upload again with its response, which sends only the parts not yet stored`)
+    }
     const target = new URL(url)
     target.searchParams.set('part', String(part))
     const chunk = bytes.subarray(part * prepared.partBytes, (part + 1) * prepared.partBytes)
@@ -48,6 +58,7 @@ export async function uploadCloudResource(input: {
     })
     await response.body?.cancel()
     if (!response.ok) throw new Error(`upload-part-failed:${response.status}: retry the same upload after refreshing its ticket`)
+    sent++
   }
-  return { uploadId: prepared.uploadId, transferred: true, bytes: bytes.length, parts, next: 'finalize_upload' }
+  return { uploadId: prepared.uploadId, transferred: true, bytes: bytes.length, parts, sent, next: 'finalize_upload' }
 }

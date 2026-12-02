@@ -4,9 +4,11 @@
 
 The public packages are `@crescreendo/design-core` (DesignDocument v2 and operations) and `@crescreendo/porting-tools` (collection, local working files, comparison and transfer). They are distributed as source in this GitHub repository, not as npm registry releases. The plugin manifest identifies the public release; the server's `protocolVersion` identifies its separate API contract.
 
-Run `porting-tools --help` for exact commands. Local commands are `capture`, `files`, `asset`, `compare`, `init`, `check`, `read`, `save`, `pack`, `unpack`, `upload`, and `keyframes`. They do not create a permanent app or run a local editor.
+Run `porting-tools --help` for exact commands. Local commands are `capture`, `files`, `asset`, `compare`, `init`, `check`, `read`, `save`, `pack`, `unpack`, `upload`, `keyframes`, `sim`, `flow`, and `record`. They do not create a permanent app or run a local editor.
 
-`keyframes` reads a screen recording and proposes stills: screens that rested, then moments of motion unlike the rest. It writes full-size frames, a numbered contact sheet and `keyframes.json`; it does not choose. The `app-store-capture` skill uses it.
+`keyframes` reads a screen recording and proposes stills: screens that rested, then moments of motion unlike the rest. It writes full-size frames, a numbered contact sheet and `keyframes.json`; it does not choose. With the take's `run.json` beside the recording, each still names the step that led to it and landscape takes are turned upright. The `app-store-capture` skill uses it.
+
+`sim` drives the user's app in the iOS Simulator through Crescreendo's app runner (`packages/porting-tools/ios-runner`, an Xcode UI test project built on first use; it listens only on this Mac's loopback with a per-run token). Each action waits until the screen settles and adds a step to a flow file (`crescreendo.app-flow-1`). `flow run` walks a flow again on any Simulator and in any language the app has; with `--take` it records the screen and writes `run.json`. It stops instead of guessing when a step's target is not clearly on the screen. `record start` and `record stop` record the screen while you act yourself. A take keeps `recording.mp4` on this Mac for `keyframes` and writes `upload.mp4` to put in the app: the same recording, encoded again with the Mac's own encoder when it is above about 6 Mbps for an iPhone screen, at the same size and with every frame at its moment.
 
 ## Binary transfer
 

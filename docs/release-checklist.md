@@ -4,6 +4,35 @@ This distribution uses the hosted Crescreendo editor and remote MCP. It contains
 no editor binary or browser installer. Public code is MIT licensed; the hosted
 service is separate.
 
+## Version 0.1.6 — app flows in the Simulator
+
+- `app-store-capture` uses the app through Crescreendo's app runner (`porting-tools sim`), an
+  XCTest runner the tools build on the user's Mac from the source in the package. Each action
+  is kept as a flow (`crescreendo.app-flow-1`), so the host needs only shell commands.
+- `porting-tools flow run` plays a flow again in another language, on another device or after
+  an update. It stops at a step it cannot do with certainty, such as a control that matches
+  more than once, instead of guessing; the agent then walks that step again by hand.
+- `record stop` and `flow run --take` keep the take's step times (`run.json`) and write
+  `upload.mp4`, which is encoded again only when the recording is above the upload rate.
+  `keyframes` reads the take: stills name the step they show and landscape takes stand upright.
+- `prepare_upload` accepts the flow file (kind `flow`) and names the parts already stored, so a
+  client whose one-minute ticket ran out sends only the rest. `add_recording` keeps the flow,
+  the step times, the language and the recording it retakes; `get_recording` returns them with
+  a short-lived link to the flow.
+- A clean installation outside the private repository, `npm ci`, build and both test suites
+  (78 tests) pass with no service credentials. Four tests that make sample videos need ffmpeg
+  and are skipped without it.
+- Codex CLI 0.153.0 and Claude Code 2.1.296 installed the plugin from the release tree in
+  isolated settings with both skills and one production MCP server. The `skills` 1.9.1
+  installer installed both skills, and the setup helper reported the expected state.
+- On December 2, 2026, against the Development service, a new agent given only the release
+  candidate's skills recorded a sample app on an iPhone, and another new agent recorded it
+  again on a 13-inch iPad from the stored recording and flow alone. Production runs the same
+  server code.
+
+Not repeated for this release: OAuth approval and reconstruction through the production
+MCP. Those flows are unchanged from 0.1.5.
+
 ## Version 0.1.5 — app capture and keyframes
 
 - The plugin adds a second skill, `app-store-capture`. The agent builds the user's iOS app,
@@ -57,7 +86,9 @@ Node.js 22.20+. Other platforms than macOS arm64 have not been certified.
 
 App capture needs macOS with Xcode and the iOS Simulator; it covers iOS apps only. Apps that
 need a login, secrets missing from the repository or a server that is not running depend on
-the user to sign in or provide a demo mode.
+the user to sign in or provide a demo mode. The app runner and flows were checked with
+Xcode 26.3; other Xcode versions have not been. In iPad Simulator stills the status bar
+shows 9:41 but the real date.
 
 The editor tab must remain open with its guest or account session for renders. The host may require a
 new conversation after installation. OAuth renewal and reconnect behavior depends on

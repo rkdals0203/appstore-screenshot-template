@@ -2,6 +2,7 @@ import { designDocumentSchemaVersion } from '@crescreendo/design-core/document'
 import { z } from 'zod/v4'
 import { assertProjectPath, FILE_LIMIT } from './project-path.js'
 import { resolveMockupModelId } from './mockup-model.js'
+import { APP_FLOW_MAX_BYTES } from './app-flow.js'
 
 // The portable container consumes the single canonical document schema.
 export const DOCUMENT_CONTRACT = `crescreendo.design.document-${designDocumentSchemaVersion}` as const
@@ -36,8 +37,17 @@ export const recordingUploadSchema = resourceBase.extend({
   kind: z.literal('video'),
   path: pathSchema.refine(value => value.toLowerCase().endsWith('.mp4'), 'Expected an .mp4 recording'),
 }).strict()
-/** What prepare_upload accepts: a project resource, or a recording of the app. */
-export const uploadResourceSchema = z.discriminatedUnion('kind', [...projectResourceSchema.options, recordingUploadSchema])
+/**
+ * The app flow (`porting-tools sim`, `flow run`) that a recording was made with. It goes up with the
+ * recording so the user's AI can run it again later; like the recording, it belongs to the app.
+ */
+export const flowUploadSchema = resourceBase.extend({
+  kind: z.literal('flow'),
+  path: pathSchema.refine(value => value.toLowerCase().endsWith('.json'), 'Expected a .json flow'),
+  bytes: z.number().int().positive().max(APP_FLOW_MAX_BYTES),
+}).strict()
+/** What prepare_upload accepts: a project resource, or a recording of the app and its flow. */
+export const uploadResourceSchema = z.discriminatedUnion('kind', [...projectResourceSchema.options, recordingUploadSchema, flowUploadSchema])
 export const projectSpecSchema = z.object({
   title: z.string().min(1).max(200),
   resources: z.array(projectResourceSchema).max(PROJECT_FILE_LIMIT),

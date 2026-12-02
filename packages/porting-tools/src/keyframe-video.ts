@@ -1,11 +1,13 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import sharp from 'sharp'
+import type { AppRun } from './app-flow.js'
+import { uprightDegrees } from './simulator.js'
 import {
-  DEFAULT_KEYFRAME_LIMIT, selectKeyframes, thumbnailSize,
+  DEFAULT_KEYFRAME_LIMIT, frameDistance, selectKeyframes, thumbnailSize, VISIBLE_CHANGE,
   type KeyframeCandidate, type KeyframeScan, type ScannedFrame,
 } from './keyframes.js'
 
@@ -164,6 +166,11 @@ export interface KeyframeOptions {
   /** Clockwise degrees applied to the stills: the Simulator records landscape apps sideways. */
   rotate?: number
   limit?: number
+  /**
+   * The take's step log (`run.json` beside the recording when not given): stills are named by the
+   * step that led to them, every step marked to show gets a still, and landscape takes are turned.
+   */
+  run?: string
 }
 
 const CELL_WIDTH = { portrait: 220, landscape: 360 }
@@ -195,9 +202,21 @@ async function contactSheet(stills: { file: string; caption: string }[], target:
   } }).composite(composite).png().toFile(target)
 }
 
+async function readRun(path: string) {
+  try {
+    const run = JSON.parse(await readFile(path, 'utf8')) as AppRun
+    return run.format === 'crescreendo.app-run-1' && Array.isArray(run.steps) ? run : null
+  } catch {
+    return null
+  }
+}
+
 export async function extractKeyframes(options: KeyframeOptions) {
   const video = resolve(options.video), directory = resolve(options.directory)
-  const rotate = options.rotate ?? 0
+  const runPath = resolve(options.run ?? join(dirname(video), 'run.json'))
+  const run = await readRun(runPath)
+  if (options.run && !run) throw new Error(`keyframe-run-unreadable: ${runPath}`)
+  const rotate = options.rotate ?? (run?.orientation ? uprightDegrees(run.orientation) : 0)
   if (![0, 90, 180, 270].includes(rotate)) throw new Error('keyframe-rotate-invalid: use 0, 90, 180 or 270')
   const existing = await readdir(directory).catch(() => [])
   if (existing.length) throw new Error('keyframe-output-not-empty: choose a new directory')
@@ -209,20 +228,51 @@ export async function extractKeyframes(options: KeyframeOptions) {
     if (!candidates.length) throw new Error('keyframe-video-empty')
     const raw = await reader.extract(video, scan, candidates.map(c => c.frameIndex), workspace)
     await mkdir(join(directory, 'frames'), { recursive: true })
-    const stills: (KeyframeCandidate & { number: number; file: string })[] = []
+    /** `alsoShows`: steps marked to show whose screen this still already is (with their notes). */
+    type Still = Omit<KeyframeCandidate, 'frameIndex'> & { frameIndex?: number; number: number; file: string; step?: string; note?: string; from?: 'shot'; alsoShows?: { step: string; note?: string }[] }
+    const stills: Still[] = []
+    // The step whose action came last before a moment led to the screen shown then.
+    const stepAt = (t: number) => run?.steps.filter(step => step.at <= t).at(-1)
+    const named = (t: number) => {
+      const step = stepAt(t)
+      return step ? { step: step.id, ...(step.note ? { note: step.note } : {}) } : {}
+    }
     for (const [i, candidate] of candidates.entries()) {
       const file = join('frames', `${String(i + 1).padStart(2, '0')}-${candidate.t.toFixed(2)}s.png`)
       await sharp(raw[i]!).rotate(rotate).png().toFile(join(directory, file))
-      stills.push({ number: i + 1, file, ...candidate })
+      stills.push({ number: i + 1, file, ...candidate, ...named(candidate.t) })
+    }
+    // A step marked to show keeps a still even when its screen was too brief to be proposed: its lossless
+    // screenshot, taken once the screen settled (already upright). Not when that screen is already offered;
+    // that is judged on the recording's own frames, like every other duplicate (a screenshot and a video
+    // frame of one screen differ by about 0.007 from encoding alone, 12-01).
+    const offered = candidates.map(candidate => scan.frames[candidate.frameIndex]!.pixels)
+    for (const [index, step] of (run?.steps ?? []).entries()) {
+      if (!step.shot || step.settled === null || stills.some(still => still.step === step.id)) continue
+      const settledFrame = scan.frames.filter(frame => frame.t <= step.settled! + 1e-3).at(-1) ?? scan.frames[0]!
+      const same = offered.findIndex(other => frameDistance(other, settledFrame.pixels) <= VISIBLE_CHANGE)
+      if (same >= 0) {
+        const still = stills[same]!
+        still.alsoShows = [...(still.alsoShows ?? []), { step: step.id, ...(step.note ? { note: step.note } : {}) }]
+        continue
+      }
+      offered.push(settledFrame.pixels)
+      const shot = resolve(dirname(runPath), step.shot)
+      const end = run!.steps[index + 1]?.at ?? run!.stopped?.at ?? scan.duration
+      const number = stills.length + 1
+      const file = join('frames', `${String(number).padStart(2, '0')}-${step.settled.toFixed(2)}s.png`)
+      await copyFile(shot, join(directory, file))
+      stills.push({ number, file, t: step.settled, kind: 'settled', rest: Math.max(0, Math.round((end - step.settled) * 1000) / 1000), step: step.id, ...(step.note ? { note: step.note } : {}), from: 'shot' })
     }
     await contactSheet(stills.map(s => ({
       file: join(directory, s.file),
-      caption: `#${s.number}  ${s.t.toFixed(1)}s  ${s.kind === 'settled' ? `rested ${s.rest.toFixed(1)}s` : 'in motion'}`,
+      caption: `#${s.number}  ${s.t.toFixed(1)}s  ${s.kind === 'settled' ? `rested ${s.rest.toFixed(1)}s` : 'in motion'}${s.step ? `  ${s.step}` : ''}`,
     })), join(directory, 'contact-sheet.png'))
     const result = {
       video, reader: reader.name, duration: Math.round(scan.duration * 100) / 100, frames: scan.frames.length,
       size: rotate % 180 ? { width: scan.height, height: scan.width } : { width: scan.width, height: scan.height },
       contactSheet: 'contact-sheet.png',
+      ...(run ? { run: runPath, rotated: rotate } : {}),
       candidates: stills.map(({ frameIndex: _frameIndex, ...still }) => still),
     }
     await writeFile(join(directory, 'keyframes.json'), `${JSON.stringify(result, null, 2)}\n`)

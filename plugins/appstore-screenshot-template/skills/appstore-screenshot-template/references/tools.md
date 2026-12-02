@@ -19,7 +19,8 @@ current host and authenticate. Report any remaining connection blocker before po
 | `get_render_result`, `cancel_render` | Observe every frame or cancel an unfinished job |
 | `complete_reconstruction` | Record the finished reconstruction once with document ID, stable request ID and base revision/hash |
 | `list_projects` | Saved projects permitted to the connection; no unsaved-draft inventory |
-| `list_apps`, `add_recording` | The user's apps; a screen recording of the app (kind `video`) with the approved stills, put in that app |
+| `list_apps`, `add_recording` | The user's apps and their latest recordings; a screen recording of the app (kind `video`) with the approved stills and the flow that made it (kind `flow`), put in that app |
+| `get_recording` | One recording's device, language, steps and stills, with a one-minute link to its flow for running it again |
 
 The connected server may list further tools. Read each one's own description before
 using it; this table covers the reconstruction and editing flow.
@@ -42,8 +43,10 @@ porting-tools upload <project-directory> --prepared <private-response.json> --or
 Use the app origin advertised by the connected service, not an origin guessed from a
 reference page. The command verifies the local hash and destination, sends binary parts,
 and returns an upload ID without its ticket. Call `finalize_upload` next. Remove the
-temporary ticket file after transfer. If it expires, repeat `prepare_upload` with the
-same request ID and resource, then retry; do not restart the reconstruction.
+temporary ticket file after transfer. The ticket lasts a minute, so a large file may
+outlast it: then repeat `prepare_upload` with the same request ID and resource and run
+the same upload with the new response. It names the parts the server already stored,
+and only the rest are sent. Do not restart the reconstruction.
 
 Read a target before changing it. On revision conflict, re-read and reconcile rather
 than force overwrite. Retry an uncertain mutation with the same request ID and input;
