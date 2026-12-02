@@ -2,7 +2,7 @@
   "mcpServers": {
     "crescreendo": {
       "type": "http",
-      "url": "https://crescreendo-cloud-mcp.crescreendo-rkdals0203.workers.dev/mcp"
+      "url": "https://mcp.crescreendo.com/mcp"
     }
   }
 }

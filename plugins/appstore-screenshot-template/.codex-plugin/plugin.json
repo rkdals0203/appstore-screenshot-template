@@ -1,6 +1,6 @@
 {
   "name": "appstore-screenshot-template",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Reconstruct App Store screenshots and edit with your AI. Start without an account; sign in to save.",
   "author": {
     "name": "Crescreendo",
@@ -19,8 +19,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "App Store Screenshot Template",
-    "shortDescription": "Turn App Store screenshots into editable templates.",
-    "longDescription": "Reconstruct an App Store screenshot set as an editable Crescreendo document with your own AI. Start without an account, edit and export watermark-free PNGs for free, and sign in only to save to your app. Includes the skill and remote MCP connection.",
+    "shortDescription": "Editable App Store screenshots",
+    "longDescription": "Turn an App Store screenshot set into an editable Crescreendo design with your own AI, then adapt it to your app. Your AI rebuilds each slide as editable text, devices and shapes, revises it with you, and renders PNGs from the Crescreendo editor. Start without an account; sign in to save projects to your app. Crescreendo's own AI adaptation is optional, needs a Pro plan, and spends credits only after you review the quote in the editor. The workflow runs Crescreendo's open-source porting-tools on your computer to upload screenshots and, on a Mac with Xcode, to record your app in the iOS Simulator. Crescreendo is a design tool for App Store screenshots; it does not offer standalone image generation.",
     "developerName": "Crescreendo",
     "category": "Productivity",
     "capabilities": [
@@ -31,6 +31,12 @@
     "defaultPrompt": [
       "Reconstruct this App Store screenshot set in Crescreendo."
     ],
-    "brandColor": "#FFCC99"
+    "brandColor": "#111111",
+    "supportURL": "https://crescreendo.com/support",
+    "privacyPolicyURL": "https://crescreendo.com/privacy",
+    "termsOfServiceURL": "https://crescreendo.com/terms",
+    "brandColorDark": "#F5F5F5",
+    "logo": "./assets/logo.png",
+    "composerIcon": "./assets/logo.png"
   }
 }

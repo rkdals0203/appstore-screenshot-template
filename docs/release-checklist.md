@@ -4,6 +4,16 @@ This distribution uses the hosted Crescreendo editor and remote MCP. It contains
 no editor binary or browser installer. Public code is MIT licensed; the hosted
 service is separate.
 
+## Version 0.1.7 — new server address and directory listing details
+
+- The Crescreendo MCP server moved to `https://mcp.crescreendo.com/mcp`. The former
+  `workers.dev` address answers with the new one; reconnect your AI once after updating.
+- Every MCP tool now has a title and explicit read-only, destructive, idempotent and
+  open-world hints, and its description says what it takes and returns.
+- Where a feature needs a plan, the server points to the plans page
+  (`https://crescreendo.com/pricing`) rather than the billing page.
+- The Codex manifest carries the support, privacy and terms links, a logo and brand colors.
+
 ## Version 0.1.6 — app flows in the Simulator
 
 - `app-store-capture` uses the app through Crescreendo's app runner (`porting-tools sim`), an

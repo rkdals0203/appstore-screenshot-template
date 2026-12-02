@@ -1,6 +1,6 @@
 # First-use connection
 
-Production MCP: `https://crescreendo-cloud-mcp.crescreendo-rkdals0203.workers.dev/mcp`
+Production MCP: `https://mcp.crescreendo.com/mcp`
 
 Use existing connected tools first. Both the Codex and Claude Code plugins include
 this server and this skill. The standalone skill includes a Node.js setup helper;

@@ -3,7 +3,7 @@
 [README](../README.md)
 
 Choose the plugin or standalone skill, not both. The Cloud service is live at
-`https://crescreendo-cloud-mcp.crescreendo-rkdals0203.workers.dev/mcp`.
+`https://mcp.crescreendo.com/mcp`.
 The GitHub installation commands below install the Cloud preview skill/plugin.
 They do not install a local editor.
 
@@ -77,12 +77,12 @@ already installed plugin connection.
 
 ```bash
 # Codex
-codex mcp add crescreendo --url https://crescreendo-cloud-mcp.crescreendo-rkdals0203.workers.dev/mcp
+codex mcp add crescreendo --url https://mcp.crescreendo.com/mcp
 # If add did not already complete sign-in:
 codex mcp login crescreendo
 
 # Claude Code
-claude mcp add --transport http --scope user crescreendo https://crescreendo-cloud-mcp.crescreendo-rkdals0203.workers.dev/mcp
+claude mcp add --transport http --scope user crescreendo https://mcp.crescreendo.com/mcp
 claude mcp login crescreendo
 ```
 

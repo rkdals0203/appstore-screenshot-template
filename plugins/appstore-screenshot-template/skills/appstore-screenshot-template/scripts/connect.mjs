@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process'
 import { realpathSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
-export const MCP_URL = 'https://crescreendo-cloud-mcp.crescreendo-rkdals0203.workers.dev/mcp'
+export const MCP_URL = 'https://mcp.crescreendo.com/mcp'
 export const SERVER = 'crescreendo'
 export const PLUGIN = 'appstore-screenshot-template@crescreendo'
 
