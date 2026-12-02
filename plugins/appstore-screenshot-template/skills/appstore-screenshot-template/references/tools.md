@@ -85,16 +85,10 @@ The editor URL comes from the server.
 
 Deterministic local source collection and pixel comparison may use already available
 source tools (`capture`, `files`, `asset`, `compare`, `check`). These do not require a
-local editor. If the CLI is not installed, prepare the published source in the task's
-workspace (reuse an existing matching checkout):
-
-```bash
-git clone https://github.com/rkdals0203/appstore-screenshot-template.git
-cd appstore-screenshot-template
-npm ci
-npm run build
-node packages/porting-tools/dist/public-cli.js --help
-```
+local editor. If the CLI is not installed, build it from the published source in the
+task's workspace by following [Install the local tools](https://github.com/rkdals0203/appstore-screenshot-template#install-the-local-tools)
+in the repository README (reuse an existing matching checkout). The command is then
+`node <checkout>/packages/porting-tools/dist/public-cli.js`.
 
 Use that CLI's resolved absolute path for commands from the project directory. These
 source packages are not npm registry releases, and the build installs no editor.

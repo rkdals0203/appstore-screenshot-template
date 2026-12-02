@@ -1,0 +1,25 @@
+# App Store Screenshot Template
+
+Design App Store screenshots with your AI in [Crescreendo](https://crescreendo.com). Your AI turns an App Store screenshot set into an editable Crescreendo document — text, devices, shapes and images as separate layers — adapts it to your app with you, and renders the slides as PNGs from the Crescreendo editor. On a Mac with Xcode, the capture skill records your app in the iOS Simulator and keeps the stills you approve.
+
+## What it contains
+
+- `skills/appstore-screenshot-template`: instructions for reconstructing, adapting and rendering a screenshot set.
+- `skills/app-store-capture`: instructions for recording your iOS app in the Simulator.
+- `.mcp.json`: the Crescreendo MCP server, `https://mcp.crescreendo.com/mcp`. You approve each AI in your browser before it connects (OAuth); disconnect it in Crescreendo's Settings.
+
+The plugin ships no scripts and no hooks.
+
+## What it runs, sends and fetches
+
+- It calls the Crescreendo MCP server above. Tool calls read and change only the projects, apps and recordings your connection allows.
+- The skills ask your agent to run `porting-tools`, built from [this repository](https://github.com/rkdals0203/appstore-screenshot-template#install-the-local-tools) on your computer, to capture App Store screenshots, compare renders, upload files you choose to Crescreendo through one-minute signed links, and drive the iOS Simulator with Xcode.
+- It downloads rendered PNGs and recording flow files from Crescreendo links the server returns.
+- When no plugin connection exists, the standalone skill adds the server with your host's own `mcp add` command. It never reads stored credentials.
+
+Crescreendo does not offer standalone image generation. Its own AI adaptation is optional, needs a Pro plan, and spends credits only after you review the quote in the editor.
+
+- Privacy: https://crescreendo.com/privacy
+- Terms: https://crescreendo.com/terms
+- Support: https://crescreendo.com/support
+- License: MIT

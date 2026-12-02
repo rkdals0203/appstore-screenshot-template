@@ -18,12 +18,13 @@ and decorations. Otherwise follow [first-use connection](references/connection.m
 yourself before asking the user to configure a server manually:
 
 1. Identify the current host, Codex or Claude Code. Do not choose based on which CLI
-   happens to be installed. Resolve `scripts/connect.mjs` relative to this skill file.
-2. Run `node <skill-directory>/scripts/connect.mjs --host codex` or `--host claude`.
-   It reuses a matching connection or registers the official HTTPS server through that
-   host's CLI. An installed plugin already supplies the server; do not register it twice.
-3. Complete the host's connection flow. If setup did not already authorize the connection, run the
-   returned login command, or use the installed plugin's native connection controls.
+   happens to be installed.
+2. Reuse an installed Crescreendo plugin or an existing matching server. Only when neither
+   is there, add the official HTTPS server with that host's own `mcp add` command, as the
+   connection reference gives it. An installed plugin already supplies the server; do not
+   register it twice.
+3. Complete the host's connection flow. If adding the server did not already authorize the
+   connection, run the host's login step, or use the installed plugin's native connection controls.
    The user approves the AI connection in the temporary editor. A guest does not need
    a Crescreendo account. The CLI may call this OAuth action “login”; it is not account
    sign-up. Never approve the modal for the user or request tokens in chat.

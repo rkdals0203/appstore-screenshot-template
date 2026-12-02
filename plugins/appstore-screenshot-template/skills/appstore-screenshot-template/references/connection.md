@@ -3,41 +3,45 @@
 Production MCP: `https://mcp.crescreendo.com/mcp`
 
 Use existing connected tools first. Both the Codex and Claude Code plugins include
-this server and this skill. The standalone skill includes a Node.js setup helper;
-the skill installer itself does not execute it. Do not install both paths by default.
+this server and this skill; with a plugin installed, use its connection and do not add
+a standalone server. A standalone skill (installed without a plugin) adds the server once
+through the host's own CLI. Do not install both paths by default.
 
 ## Prepare the current host
 
-Run the bundled helper from its actual installed directory, quoting that path:
+Run only the active host's commands, in a terminal the user can see. Check first, then
+add the server only when nothing usable is there:
 
-```text
-node <skill-directory>/scripts/connect.mjs --host codex
-node <skill-directory>/scripts/connect.mjs --host claude
-```
+- **Codex.** `codex plugin list --json` and `codex mcp list --json`. If the plugin
+  `appstore-screenshot-template@crescreendo` is installed and enabled, use it. If a server
+  named `crescreendo`, or any enabled server with the URL above, exists with streamable HTTP,
+  reuse it. Otherwise add it:
 
-Use only the line for the active host. Node.js 20.19+ and that host's CLI are required.
-`--check` inspects without adding a server or initiating login. Do not download a
-different AI host automatically. If the host cannot execute local commands, guide the
-user through that host's MCP settings using the official URL above.
+  ```text
+  codex mcp add crescreendo --url https://mcp.crescreendo.com/mcp
+  ```
 
-The helper uses host CLI commands with argument arrays, not shell text. It never
-handles access tokens, replaces a conflicting server, removes entries, or changes
-unrelated settings. Standalone registration is user-scoped. An existing enabled
-Crescreendo plugin is reused. A disabled plugin remains disabled.
+- **Claude Code.** `claude plugin list --json` and `claude mcp get crescreendo`. The same
+  rules apply. Otherwise add it for this user:
+
+  ```text
+  claude mcp add --transport http --scope user crescreendo https://mcp.crescreendo.com/mcp
+  ```
+
+Stop and explain instead of changing anything when an existing `crescreendo` entry names
+another URL or transport, is disabled, or the plugin is installed but disabled. Never
+replace, remove or re-enable an entry, and leave unrelated settings alone. Do not download
+a different AI host. If the host cannot run local commands, guide the user through that
+host's MCP settings with the URL above. Node.js 20.19+ and the host's CLI are required.
 
 ## Authenticate and load tools
 
-- `configured`: Codex's `mcp add` may already have completed OAuth. If it did, do not
-  request another login. Otherwise execute the returned `loginCommand` as an argument
-  array in a terminal the user can interact with. Claude Code also offers `/mcp`.
-- `already_configured`: reuse it. If tools report authentication required, execute
-  the returned login command. If tools are just absent in the current conversation,
-  refresh/restart that session before creating another connection.
-- `plugin_configured`: use the plugin's Connect action in Codex, or Claude Code's
-  `/mcp` menu and its plugin-provided Crescreendo entry. Do not add a standalone server.
-- `missing` from `--check`: run again without `--check` to register it.
-- A conflicting/disabled standalone entry or an unreadable inventory is a blocker.
-  Explain the issue instead of removing or overwriting it.
+- Codex: `codex mcp add` may already have completed OAuth. If it did not, run
+  `codex mcp login crescreendo` (or the existing server's name) in a terminal the user can
+  interact with. With the plugin, use its **Connect** action.
+- Claude Code: open `/mcp` and choose the Crescreendo entry, standalone or plugin-provided.
+- If the tools are just absent in the current conversation, refresh or start a new
+  conversation before creating another connection.
 
 The connection approval belongs to the user. In the guest flow, it appears over the
 real empty editor and grants access only to this temporary work. No account login is

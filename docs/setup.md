@@ -39,14 +39,14 @@ npx skills add rkdals0203/appstore-screenshot-template
 The current `skills` installer requires Node.js 22.20+.
 
 Ask your agent to reconstruct an App Store link. The skill first tries connected
-tools. If none work, it runs its bundled `scripts/connect.mjs` for the active host.
-The helper checks existing settings and registers only the official server through
-the host's CLI. It never overwrites a conflicting server or reads stored credentials.
-The agent then starts OAuth if needed. Approve the AI connection yourself in the temporary
+tools. If none work, the agent checks the host's existing settings and adds only the
+official server with the host's own `mcp add` command (the commands under
+[Manual recovery](#manual-recovery) below). It never overwrites a conflicting
+server or reads stored credentials. The agent then starts OAuth if needed. Approve the AI connection yourself in the temporary
 editor. The CLI may call this action “login”; a Crescreendo account is not required. A fresh conversation may be needed before the host exposes the new tools.
 
-The skill installer copies files; it does not execute this helper at installation
-time. No npm post-install hook edits your configuration. Node.js 20.19+ and the
+The skill installer copies files; it runs nothing at installation time, and the
+skills ship no scripts. No npm post-install hook edits your configuration. Node.js 20.19+ and the
 current host's CLI must be available. You do not need a separate example request.
 
 ## Access and first use
@@ -72,8 +72,8 @@ or save keeps the current work open.
 
 ## Manual recovery
 
-Only use these commands if standalone setup could not run. Do not duplicate an
-already installed plugin connection.
+These are the commands a standalone skill runs; you can also run them yourself. Do not
+duplicate an already installed plugin connection.
 
 ```bash
 # Codex

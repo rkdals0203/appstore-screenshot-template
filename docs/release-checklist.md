@@ -4,6 +4,16 @@ This distribution uses the hosted Crescreendo editor and remote MCP. It contains
 no editor binary or browser installer. Public code is MIT licensed; the hosted
 service is separate.
 
+## Version 0.1.8 — no scripts in the skills
+
+- The skills ship no scripts. A standalone skill adds the Crescreendo server with the host's
+  own `mcp add` command (Codex, Claude Code) after checking for an installed plugin or an
+  existing server, instead of running the former `scripts/connect.mjs`.
+- The tools reference points to the README's new **Install the local tools** section for
+  building `porting-tools`.
+- The plugin folder has its own README saying what the plugin runs, sends and fetches, the
+  Claude manifest names the privacy policy, and `.claude-plugin/icon.png` is the icon.
+
 ## Version 0.1.7 — new server address and directory listing details
 
 - The Crescreendo MCP server moved to `https://mcp.crescreendo.com/mcp`. The former

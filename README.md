@@ -140,7 +140,7 @@ Reconstruct the reference first, then adapt it with your own AI or edit it direc
 
 ## Requirements and costs
 
-Use an AI agent that can inspect images, access MCP, run tools, and read local files. Image reconstruction additionally needs an image tool connected to that agent. Codex and Claude Code are the supported setup targets. The standalone installer requires Node.js 22.20+; the bundled helper and local source tools support Node.js 20.19+. See [tested versions and release limits](docs/setup.md).
+Use an AI agent that can inspect images, access MCP, run tools, and read local files. Image reconstruction additionally needs an image tool connected to that agent. Codex and Claude Code are the supported setup targets. The standalone installer requires Node.js 22.20+; the local tools support Node.js 20.19+. See [tested versions and release limits](docs/setup.md).
 
 Capturing your own app also needs macOS with Xcode and the iOS Simulator, and a host that runs shell commands.
 
@@ -163,6 +163,20 @@ Working source files stay on your computer. Required document assets are uploade
 **Does saving publish my work?** No. Saved projects stay private to your account.
 
 **Can I bring an older project?** The public document contract remains editable and portable. Crescreendo's import path accepts supported project archives.
+
+## Install the local tools
+
+The skills use `porting-tools` on your computer to capture App Store screenshots, compare renders, upload files to Crescreendo through one-minute signed links, and drive the iOS Simulator. They are built from this repository's source; nothing is installed from a package registry. Build them once in a working folder:
+
+```bash
+git clone https://github.com/rkdals0203/appstore-screenshot-template.git
+cd appstore-screenshot-template
+npm ci
+npm run build
+node packages/porting-tools/dist/public-cli.js --help
+```
+
+Your agent then calls `node <this-folder>/packages/porting-tools/dist/public-cli.js`. Node.js 20.19+ is required; the Simulator commands also need macOS with Xcode.
 
 ## Contributing
 
