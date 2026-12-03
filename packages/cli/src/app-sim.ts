@@ -1,5 +1,5 @@
 /**
- * `porting-tools sim …`: the AI's hands in the user's app. Each successful action waits for the
+ * `crescreendo sim …`: the AI's hands in the user's app. Each successful action waits for the
  * screen to settle and adds one step to the flow file, so the flow is simply what the AI did.
  * Positions the AI gives are points, as `sim look` lists them.
  */

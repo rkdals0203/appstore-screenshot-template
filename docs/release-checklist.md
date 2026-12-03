@@ -4,6 +4,16 @@ This distribution uses the hosted Crescreendo editor and remote MCP. It contains
 no editor binary or browser installer. Public code is MIT licensed; the hosted
 service is separate.
 
+## Version 0.3.0 — the local tools are the Crescreendo CLI
+
+- The local tools are now the Crescreendo CLI: the package is `@crescreendo/cli` in `packages/cli`
+  and the skills write its command as `crescreendo` (`crescreendo capture`, `crescreendo sim`,
+  `crescreendo upload`). Commands, arguments and file formats are unchanged.
+- The command is still `node <checkout>/packages/cli/dist/public-cli.js`; only the folder moved
+  from `packages/porting-tools`. An existing checkout needs `git pull`, `npm ci` and
+  `npm run build` once. Earlier entries below keep the name they were written with.
+- The README section that builds it is now **Install the Crescreendo CLI**.
+
 ## Version 0.2.0 — the plugin is named Crescreendo
 
 - The plugin is now `crescreendo` (shown as "Crescreendo"), installed as `crescreendo@crescreendo`

@@ -1,5 +1,5 @@
 /**
- * An app flow: the steps an AI took in the user's app through `porting-tools sim`, kept so the same
+ * An app flow: the steps an AI took in the user's app through `crescreendo sim`, kept so the same
  * walk can be run again (another language, device or app version) and so the service knows what each
  * screen shows. Positions are shares (0…1) of the app's frame in the app's orientation.
  */

@@ -35,7 +35,7 @@ The plugin ships no scripts and no hooks.
 ## What it runs, sends and fetches
 
 - It calls the Crescreendo MCP server above. Tool calls read and change only the projects, apps and recordings your connection allows.
-- The skills ask your agent to run `porting-tools`, built from [this repository](https://github.com/rkdals0203/appstore-screenshot-template#install-the-local-tools) on your computer, to capture App Store screenshots, compare renders, upload files you choose to Crescreendo through one-minute signed links, and drive the iOS Simulator with Xcode.
+- The skills ask your agent to run the Crescreendo CLI (`crescreendo`), built from [this repository](https://github.com/rkdals0203/appstore-screenshot-template#install-the-crescreendo-cli) on your computer, to capture App Store screenshots, compare renders, upload files you choose to Crescreendo through one-minute signed links, and drive the iOS Simulator with Xcode.
 - It downloads rendered PNGs and recording flow files from Crescreendo links the server returns.
 - When no plugin connection exists, the standalone skill adds the server with your host's own `mcp add` command. It never reads stored credentials.
 

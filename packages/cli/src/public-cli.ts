@@ -13,7 +13,7 @@ import { simHome, simLaunch, simLook, simOpenUrl, simStop, simSwipe, simTap, sim
 import { runFlow } from './flow-run.js'
 import { startRecording, stopRecording } from './recording.js'
 
-const help = `App Store Screenshot Template tools
+const help = `Crescreendo CLI: crescreendo <command> (node dist/public-cli.js <command>)
   capture <app-store-url-or-id> <workspace> [--storefronts us,kr] [--shelf id]
   files <workspace> <image>... [--language ko]
   asset <workspace> <image> --spec <provenance.json>

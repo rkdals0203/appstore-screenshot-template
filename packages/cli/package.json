@@ -1,6 +1,6 @@
 {
-  "name": "@crescreendo/porting-tools",
-  "version": "0.2.0",
+  "name": "@crescreendo/cli",
+  "version": "0.3.0",
   "private": false,
   "description": "Source collection, document checks, app flows in the Simulator, keyframes from app recordings and scoped cloud transfers for App Store screenshots",
   "type": "module",
@@ -14,7 +14,7 @@
     "LICENSE"
   ],
   "bin": {
-    "porting-tools": "./dist/public-cli.js"
+    "crescreendo": "./dist/public-cli.js"
   },
   "exports": {
     ".": {
@@ -56,7 +56,7 @@
     "prepack": "npm run build"
   },
   "dependencies": {
-    "@crescreendo/design-core": "0.2.0",
+    "@crescreendo/design-core": "0.3.0",
     "fflate": "0.8.3",
     "sharp": "0.35.5",
     "zod": "4.6.6"

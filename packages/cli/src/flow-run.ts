@@ -1,5 +1,5 @@
 /**
- * `porting-tools flow run`: walks a flow again, on any device and in any language the app has.
+ * `crescreendo flow run`: walks a flow again, on any device and in any language the app has.
  * Before each step it waits for the screen to settle, then finds the target by identifier, name,
  * nearby texts and finally the kept picture. If nothing singles the target out, or a tap that
  * changed the screen when recorded changes nothing now, it stops and leaves what it saw, so the AI

@@ -11,8 +11,8 @@ person showing it off, record the screen, and pull the stills worth showing from
 recording. You recommend; the user approves. The recording, the approved stills and the
 flow that made them go to the user's app on Crescreendo.
 
-You use the app through `porting-tools sim` commands. Each command waits until the screen
-settles and adds a step to a flow file. The flow is the walk itself: `porting-tools flow run`
+You use the app through `crescreendo sim` commands. Each command waits until the screen
+settles and adds a step to a flow file. The flow is the walk itself: `crescreendo flow run`
 walks it again at the app's own speed, in any language the app has, on any Simulator.
 
 ## Before you start
@@ -22,7 +22,7 @@ walks it again at the app's own speed, in any language the app has, on any Simul
 - Check the Crescreendo connection first: call its `get_capabilities` tool. If it is not
   connected, follow the connection steps of the `rea-appstore-screenshots` skill.
 - Get the tools as that skill's tools reference describes. The command is
-  `node <checkout>/packages/porting-tools/dist/public-cli.js`, written `porting-tools` below.
+  `node <checkout>/packages/cli/dist/public-cli.js`, written `crescreendo` below.
   Write that full command each time: a shell variable holding it does not run in zsh.
 - Find the app in the user's repository (Xcode project or workspace and scheme, or the
   React Native, Flutter or Expo project). Ask only when several apps fit.
@@ -95,7 +95,7 @@ These are fixed by the first `sim launch` of a flow and used by every run of it.
   steps out unless they agree.
 
 ```bash
-porting-tools sim launch --app <bundle-id> --flow <working-folder>/flow.json --device <udid> \
+crescreendo sim launch --app <bundle-id> --flow <working-folder>/flow.json --device <udid> \
   --language en --locale en_US --allow <services> --arg=<flag> \
   --setup <working-folder>/sample --setup-notes "<how the sample files were made>" \
   --note "<what the first screen shows>"
@@ -105,7 +105,7 @@ porting-tools sim launch --app <bundle-id> --flow <working-folder>/flow.json --d
 
 ## 3. Walk the app
 
-- `porting-tools sim look --flow <flow.json> --device <udid>` lists what is on screen, one
+- `crescreendo sim look --flow <flow.json> --device <udid>` lists what is on screen, one
   element per line (`button #identifier "label" =value [x, y, width, height]`, in points), and
   saves a screenshot to view. Look at the screenshot before you decide what to press. The
   commands below take the same `--flow` and `--device`.
@@ -142,14 +142,14 @@ Either way, each take is a new folder in the working folder.
   screen and came back) by deleting them from the flow file; leave the other steps as they are.
   Then:
   ```bash
-  porting-tools flow run <working-folder>/flow.json --device <udid> --take <working-folder>/take-1
+  crescreendo flow run <working-folder>/flow.json --device <udid> --take <working-folder>/take-1
   ```
   It walks at the app's speed, rests on each screen, saves a lossless still for each `--show`
   step, and proves the flow runs again. Without `--take` it only checks the walk. It waits for
   each screen to settle as your walk did, so its timing can differ from your walk where a
   screen kept moving.
-- **Record as you walk:** `porting-tools record start <working-folder>/take-1 --device <udid>`
-  before `sim launch`, then the `sim` steps, then `porting-tools record stop <working-folder>/take-1`.
+- **Record as you walk:** `crescreendo record start <working-folder>/take-1 --device <udid>`
+  before `sim launch`, then the `sim` steps, then `crescreendo record stop <working-folder>/take-1`.
   Your thinking time stays in the video as a still screen; fine when stills are all you need.
 
 A take holds `recording.mp4`, `upload.mp4` and `run.json` (when each step happened).
@@ -180,7 +180,7 @@ and language it was first walked on.
 ## 5. Pull the keyframes
 
 ```bash
-porting-tools keyframes <take>/recording.mp4 <take>/keyframes
+crescreendo keyframes <take>/recording.mp4 <take>/keyframes
 ```
 
 It reads `run.json` beside the recording. It writes full-size stills to `keyframes/frames/`, a
@@ -222,7 +222,7 @@ candidates, add `--show` to its step and run the flow again.
    picture), tell the user they can add the icon on the app's page.
 2. From the working folder, upload the recording, each approved still and the flow:
    `prepare_upload` (the recording as kind `video`, path `take-1/upload.mp4`; each still as
-   kind `image`; the flow file as kind `flow`, path `flow.json`), then `porting-tools upload`
+   kind `image`; the flow file as kind `flow`, path `flow.json`), then `crescreendo upload`
    with the private response, then `finalize_upload` (the `rea-appstore-screenshots` tools
    reference has the exact steps). Upload the flow exactly as the take ran it.
 3. `add_recording` with a new `requestId`, the app, the recording's upload ID, the
@@ -249,7 +249,7 @@ after an app update:
 4. Build and install the current app on the device you want, as in "1. Build and install".
 5. Run it into a take, changing only what was asked; otherwise it keeps the flow's own
    language and locale:
-   `porting-tools flow run <working-folder>/flow.json --device <udid> --take <working-folder>/take-1 --language de --locale de_DE`.
+   `crescreendo flow run <working-folder>/flow.json --device <udid> --take <working-folder>/take-1 --language de --locale de_DE`.
    Elements are found by identifier first, then by label through the app's own translations.
    Apps that keep their translations in code (often Flutter and React Native) leave only the
    picture and the nearby texts to go by in another language, so expect to fix steps there.
@@ -261,7 +261,7 @@ after an app update:
 
 ## Finish
 
-- `porting-tools sim stop --device <udid>` (the runner also stops itself after 30 idle minutes).
+- `crescreendo sim stop --device <udid>` (the runner also stops itself after 30 idle minutes).
 - `xcrun simctl terminate <udid> <bundle-id>` so the app stops making sound, and
   `xcrun simctl status_bar <udid> clear`.
 - The working folder (flow, takes, keyframes) stays on this computer for the user.

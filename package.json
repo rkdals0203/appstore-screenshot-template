@@ -1,6 +1,6 @@
 {
   "name": "appstore-screenshot-template",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "workspaces": [
@@ -10,7 +10,7 @@
     "node": ">=20.19.0"
   },
   "scripts": {
-    "build": "npm run build --workspace @crescreendo/design-core && npm run build --workspace @crescreendo/porting-tools",
-    "test": "node --test test/*.node.mjs && npm run test --workspace @crescreendo/porting-tools"
+    "build": "npm run build --workspace @crescreendo/design-core && npm run build --workspace @crescreendo/cli",
+    "test": "node --test test/*.node.mjs && npm run test --workspace @crescreendo/cli"
   }
 }

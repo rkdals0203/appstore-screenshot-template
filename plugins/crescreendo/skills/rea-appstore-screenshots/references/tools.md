@@ -37,7 +37,7 @@ For the matched Cloud tools package, write the `prepare_upload` response to a pr
 temporary JSON file and transfer its exact resource from the project directory:
 
 ```bash
-porting-tools upload <project-directory> --prepared <private-response.json> --origin <verified-Crescreendo-app-origin>
+crescreendo upload <project-directory> --prepared <private-response.json> --origin <verified-Crescreendo-app-origin>
 ```
 
 Use the app origin advertised by the connected service, not an origin guessed from a
@@ -86,9 +86,9 @@ The editor URL comes from the server.
 Deterministic local source collection and pixel comparison may use already available
 source tools (`capture`, `files`, `asset`, `compare`, `check`). These do not require a
 local editor. If the CLI is not installed, build it from the published source in the
-task's workspace by following [Install the local tools](https://github.com/rkdals0203/appstore-screenshot-template#install-the-local-tools)
+task's workspace by following [Install the Crescreendo CLI](https://github.com/rkdals0203/appstore-screenshot-template#install-the-crescreendo-cli)
 in the repository README (reuse an existing matching checkout). The command is then
-`node <checkout>/packages/porting-tools/dist/public-cli.js`.
+`node <checkout>/packages/cli/dist/public-cli.js`, written `crescreendo` in these references.
 
 Use that CLI's resolved absolute path for commands from the project directory. These
 source packages are not npm registry releases, and the build installs no editor.

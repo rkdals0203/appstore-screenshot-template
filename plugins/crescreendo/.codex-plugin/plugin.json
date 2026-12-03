@@ -1,6 +1,6 @@
 {
   "name": "crescreendo",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Design App Store screenshots with your AI in Crescreendo: rebuild a reference set as editable layers, adapt it to your app, and render PNGs. Start without an account; sign in to save.",
   "author": {
     "name": "Crescreendo",
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "Crescreendo",
     "shortDescription": "Editable App Store screenshots",
-    "longDescription": "Turn an App Store screenshot set into an editable Crescreendo design with your own AI, then adapt it to your app. Your AI rebuilds each slide as editable text, devices and shapes, revises it with you, and renders PNGs from the Crescreendo editor. Start without an account; sign in to save projects to your app. Crescreendo's own AI adaptation is optional, needs a Pro plan, and spends credits only after you review the quote in the editor. The workflow runs Crescreendo's open-source porting-tools on your computer to upload screenshots and, on a Mac with Xcode, to record your app in the iOS Simulator. Crescreendo is a design tool for App Store screenshots; it does not offer standalone image generation.",
+    "longDescription": "Turn an App Store screenshot set into an editable Crescreendo design with your own AI, then adapt it to your app. Your AI rebuilds each slide as editable text, devices and shapes, revises it with you, and renders PNGs from the Crescreendo editor. Start without an account; sign in to save projects to your app. Crescreendo's own AI adaptation is optional, needs a Pro plan, and spends credits only after you review the quote in the editor. The workflow runs Crescreendo's open-source CLI on your computer to upload screenshots and, on a Mac with Xcode, to record your app in the iOS Simulator. Crescreendo is a design tool for App Store screenshots; it does not offer standalone image generation.",
     "developerName": "Crescreendo",
     "category": "Productivity",
     "capabilities": [

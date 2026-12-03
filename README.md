@@ -114,7 +114,7 @@ Edit and export first. Save to your app when you want to keep working. Time comp
 
 ## Capture your app. Skip the manual screenshots.
 
-The plugin also includes `appstore-record`. Your agent builds your iOS app and uses it in the Simulator through Crescreendo's app runner while recording the screen. Every action is kept as a flow, so the same walk can be recorded again later in another language, on another device or after an update. `porting-tools keyframes` proposes stills from the recording; your agent recommends the ones worth showing, and you approve them. The recording, its flow and the approved stills then go to your app on Crescreendo, where you can review the recording and take more stills.
+The plugin also includes `appstore-record`. Your agent builds your iOS app and uses it in the Simulator through Crescreendo's app runner while recording the screen. Every action is kept as a flow, so the same walk can be recorded again later in another language, on another device or after an update. `crescreendo keyframes` proposes stills from the recording; your agent recommends the ones worth showing, and you approve them. The recording, its flow and the approved stills then go to your app on Crescreendo, where you can review the recording and take more stills.
 
 ```text
 Use appstore-record to record my app in the Simulator
@@ -165,19 +165,19 @@ Working source files stay on your computer. Required document assets are uploade
 
 **Can I bring an older project?** The public document contract remains editable and portable. Crescreendo's import path accepts supported project archives.
 
-## Install the local tools
+## Install the Crescreendo CLI
 
-The skills use `porting-tools` on your computer to capture App Store screenshots, compare renders, upload files to Crescreendo through one-minute signed links, and drive the iOS Simulator. They are built from this repository's source; nothing is installed from a package registry. Build them once in a working folder:
+The skills use the Crescreendo CLI (`crescreendo`) on your computer to capture App Store screenshots, compare renders, upload files to Crescreendo through one-minute signed links, and drive the iOS Simulator. It is built from this repository's source; nothing is installed from a package registry. Build it once in a working folder:
 
 ```bash
 git clone https://github.com/rkdals0203/appstore-screenshot-template.git
 cd appstore-screenshot-template
 npm ci
 npm run build
-node packages/porting-tools/dist/public-cli.js --help
+node packages/cli/dist/public-cli.js --help
 ```
 
-Your agent then calls `node <this-folder>/packages/porting-tools/dist/public-cli.js`. Node.js 20.19+ is required; the Simulator commands also need macOS with Xcode.
+Your agent then calls `node <this-folder>/packages/cli/dist/public-cli.js`, which the skills write as `crescreendo`. Node.js 20.19+ is required; the Simulator commands also need macOS with Xcode.
 
 ## Contributing
 

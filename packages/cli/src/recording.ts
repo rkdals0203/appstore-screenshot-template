@@ -1,5 +1,5 @@
 /**
- * Screen recording of one Simulator take, for `porting-tools keyframes`. The take folder holds
+ * Screen recording of one Simulator take, for `crescreendo keyframes`. The take folder holds
  * `recording.mp4` and `run.json` (when each step happened, in seconds from the moment recording
  * started; 12-01: the recorder's time matches the wall clock from that moment). The recording stays
  * on this computer for keyframes; `upload.mp4` is what goes up to the app (upload-copy.ts).

@@ -18,7 +18,7 @@
 
 Asset specs support `original`, `extracted`, `generated`, `edited`, `outpainted`. Derived
 assets require source references; the latter three also require a tool name. The command
-does not generate or modify image pixels. A spec for `porting-tools asset <workspace>
+does not generate or modify image pixels. A spec for `crescreendo asset <workspace>
 <image> --spec <spec.json>` looks like this, with the actual source path and hash:
 
 ```json

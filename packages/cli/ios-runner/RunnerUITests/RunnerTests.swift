@@ -1,6 +1,6 @@
 import XCTest
 
-/// The Crescreendo app runner: one long UI test that serves commands from `porting-tools` on the Mac
+/// The Crescreendo app runner: one long UI test that serves commands from the Crescreendo CLI on the Mac
 /// and drives another app installed in the same Simulator. It sees (element tree, screen pictures) and
 /// acts (tap, type, swipe); deciding what to tap and when to stop stays with the Mac-side tools.
 final class RunnerTests: XCTestCase {

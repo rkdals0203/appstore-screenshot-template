@@ -38,7 +38,7 @@ export const recordingUploadSchema = resourceBase.extend({
   path: pathSchema.refine(value => value.toLowerCase().endsWith('.mp4'), 'Expected an .mp4 recording'),
 }).strict()
 /**
- * The app flow (`porting-tools sim`, `flow run`) that a recording was made with. It goes up with the
+ * The app flow (`crescreendo sim`, `flow run`) that a recording was made with. It goes up with the
  * recording so the user's AI can run it again later; like the recording, it belongs to the app.
  */
 export const flowUploadSchema = resourceBase.extend({
